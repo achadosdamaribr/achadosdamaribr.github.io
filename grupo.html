@@ -57,5 +57,15 @@
   <p class="nota">Alguns links são de afiliado: você paga o mesmo preço e eu ganho uma pequena comissão. A compra é feita direto na loja.</p>
   <a class="ig" href="https://instagram.com/meu.achadolar">@meu.achadolar</a>
 </main>
+<script>
+(function(){
+  var ns='achadosdamaribr-grupo';
+  var o=/fbclid|utm_source=(fb|ig|facebook|instagram)/i.test(location.search)?'anuncio':'outros';
+  function h(k){try{fetch('https://abacus.jasoncameron.dev/hit/'+ns+'/'+k,{keepalive:true,mode:'no-cors'})}catch(e){}}
+  h('visitas-'+o);
+  var b=document.querySelector('a.btn');
+  if(b)b.addEventListener('click',function(){h('cliques-'+o)});
+})();
+</script>
 </body>
 </html>
