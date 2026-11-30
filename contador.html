@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contador do grupo – Achado Lar</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#FFFAF9;color:#3A2228;padding:24px;max-width:520px;margin:auto}
+h1{color:#A3192E;font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:18px;margin-top:12px}
+td,th{padding:10px;border-bottom:1px solid #F1B9C1;text-align:left}
+td.n{text-align:right;font-weight:700}
+p{font-size:14px}
+</style>
+</head>
+<body>
+<h1>Página do grupo: visitas e cliques 🍒</h1>
+<table>
+<tr><th></th><th>Visitas</th><th>Cliques no botão</th></tr>
+<tr><td>Vindas do anúncio</td><td class="n" id="visitas-anuncio">…</td><td class="n" id="cliques-anuncio">…</td></tr>
+<tr><td>Outras (bio, links)</td><td class="n" id="visitas-outros">…</td><td class="n" id="cliques-outros">…</td></tr>
+</table>
+<p>Contagem desde 29/11/2026, à noite. Clique = a pessoa tocou em "Quero entrar no grupo" (depois disso, ela ainda precisa tocar em "Entrar" no WhatsApp).</p>
+<script>
+['visitas-anuncio','cliques-anuncio','visitas-outros','cliques-outros'].forEach(function(k){
+  fetch('https://abacus.jasoncameron.dev/get/achadosdamaribr-grupo/'+k).then(function(r){return r.json()}).then(function(d){document.getElementById(k).textContent=d.value||0}).catch(function(){document.getElementById(k).textContent='0'});
+});
+</script>
+</body>
+</html>
