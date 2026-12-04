@@ -17,13 +17,13 @@ p{font-size:14px}
 <body>
 <h1>Página do grupo: visitas e cliques 🍒</h1>
 <table>
-<tr><th></th><th>Visitas</th><th>Cliques no botão</th></tr>
-<tr><td>Vindas do anúncio</td><td class="n" id="visitas-anuncio">…</td><td class="n" id="cliques-anuncio">…</td></tr>
-<tr><td>Outras (bio, links)</td><td class="n" id="visitas-outros">…</td><td class="n" id="cliques-outros">…</td></tr>
+<tr><th></th><th>Visitas</th><th>Botão grupo</th><th>Botão canal</th></tr>
+<tr><td>Vindas do anúncio</td><td class="n" id="visitas-anuncio">…</td><td class="n" id="cliques-anuncio">…</td><td class="n" id="cliques-canal-anuncio">…</td></tr>
+<tr><td>Outras (bio, links)</td><td class="n" id="visitas-outros">…</td><td class="n" id="cliques-outros">…</td><td class="n" id="cliques-canal-outros">…</td></tr>
 </table>
-<p>Contagem desde 29/11/2026, à noite. Clique = a pessoa tocou em "Quero entrar no grupo" (depois disso, ela ainda precisa tocar em "Entrar" no WhatsApp).</p>
+<p>Contagem desde 29/11/2026, à noite. Clique = a pessoa tocou em "Quero entrar no grupo" (depois disso, ela ainda precisa tocar em "Entrar" no WhatsApp). Botão canal = tocou em "seguir o canal" (desde 04/12/2026).</p>
 <script>
-['visitas-anuncio','cliques-anuncio','visitas-outros','cliques-outros'].forEach(function(k){
+['visitas-anuncio','cliques-anuncio','visitas-outros','cliques-outros','cliques-canal-anuncio','cliques-canal-outros'].forEach(function(k){
   fetch('https://abacus.jasoncameron.dev/get/achadosdamaribr-grupo/'+k).then(function(r){return r.json()}).then(function(d){document.getElementById(k).textContent=d.value||0}).catch(function(){document.getElementById(k).textContent='0'});
 });
 </script>
