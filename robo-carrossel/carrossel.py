@@ -63,12 +63,14 @@ def pixabay(busca, usados):
     return cobrir(baixar_img(h["largeImageURL"]))
 
 
-def cloudflare(prompt, ref=None):
+def cloudflare(prompt, ref=None, semente=None):
     files = {"prompt": (None, prompt), "width": (None, "1088"), "height": (None, "1360")}
+    if semente is not None:
+        files["seed"] = (None, str(semente))
     if ref is not None:
         r2 = ref.copy(); r2.thumbnail((500, 500)); b = io.BytesIO(); r2.save(b, "PNG")
         files["input_image_0"] = ("p.png", b.getvalue(), "image/png")
-    for m in ["flux-2-klein-9b", "flux-2-klein-4b"]:
+    for m in ["flux-2-klein-4b"]:  # o 9b gasta ~6x a cota grátis
         r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/{m}",
                           headers={"Authorization": "Bearer " + os.environ["CF_API_TOKEN"]}, files=files, timeout=240)
         if r.status_code < 400:
@@ -83,14 +85,16 @@ ESTILO = ("photorealistic interior photograph for a home decor Instagram, cozy m
           "magazine quality, no text, no letters, no logos, no watermark, no people")
 
 
-def produto_na_cena(foto, onde, busca_fundo, usados):
+def produto_na_cena(foto, onde, busca_fundo, usados, prod=None, extra="", semente=None, proibido=""):
     """Produto real dentro do ambiente. Devolve (imagem, feito_com_ia)."""
-    prod = baixar_img(foto)
+    prod = prod or baixar_img(foto)
     if os.environ.get("CF_API_TOKEN"):
         try:
-            p = (f"Place the exact product from image 0 {onde}. Keep the product identical: same shape, colors, materials, proportions "
-                 f"and details. The product is the clear main subject, fully visible, in the lower two thirds of the frame. " + ESTILO)
-            return cloudflare(p, prod), True
+            p = (f"Place exactly one of the product from image 0 {onde}. Keep the product identical: same shape, colors, materials, proportions "
+                 f"and details. The product rests naturally on a real surface or is mounted on a wall, never floating. "
+                 f"The product is the clear main subject, fully visible, in the lower two thirds of the frame. {extra} "
+                 f"Do not include {proibido}. " + ESTILO)
+            return cloudflare(p, prod, semente), True
         except Exception as e:
             print("sem IA:", e, file=sys.stderr)
     # plano B grátis: fundo real do Pixabay desfocado + produto recortado com sombra
@@ -111,6 +115,82 @@ def produto_na_cena(foto, onde, busca_fundo, usados):
     sombra = sombra.filter(ImageFilter.GaussianBlur(28))
     base = fundo.convert("RGBA"); base.alpha_composite(sombra); base.alpha_composite(cut, (x, y))
     return base.convert("RGB"), False
+
+
+# ---------------- revisor ----------------
+PERGUNTAS = {
+    "produto_diferente": "the product in image 2 differs from the product in image 1 (shape, color, material, label, number of parts)",
+    "produto_ausente": "the product from image 1 is missing or hard to see in image 2",
+    "produto_duplicado": "the product appears more than once in image 2 (unless image 1 itself shows a set)",
+    "objeto_flutuando": "any object in image 2 floats in the air without support or is impossibly placed",
+    "fora_do_comodo": "image 2 contains an item that does not belong in a {comodo} (e.g. kitchen items in a bathroom)",
+    "deformado": "image 2 has melted, warped, broken or nonsensical shapes",
+    "texto_estranho": "image 2 has strange text, letters or logos that are not on the original product",
+}
+
+
+def _jpg64(im, lado=768):
+    im = im.convert("RGB").copy(); im.thumbnail((lado, lado)); b = io.BytesIO(); im.save(b, "JPEG", quality=85)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def _json(txt):
+    if isinstance(txt, dict):
+        return txt
+    m = re.search(r"\{.*\}", txt or "", re.S)
+    return json.loads(m.group(0)) if m else {}
+
+
+def revisar(prod, cena, comodo):
+    """Juiz: devolve (aprovada, motivo, respostas). Na dúvida ou se der erro, reprova."""
+    itens = "\n".join(f'- "{k}": true if {v.format(comodo=comodo)}' for k, v in PERGUNTAS.items())
+    pedido = ("You are a strict quality reviewer for a home decor Instagram. Image 1 is the original product photo from the store. "
+              f"Image 2 is an AI scene that should show that exact product in a cozy {comodo}. Answer only JSON with these boolean keys "
+              f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect")
+    try:
+        if os.environ.get("GEMINI_KEY"):
+            corpo = {"contents": [{"parts": [{"text": pedido}, {"text": "Image 1:"}, {"inline_data": {"mime_type": "image/jpeg", "data": _jpg64(prod)}},
+                                             {"text": "Image 2:"}, {"inline_data": {"mime_type": "image/jpeg", "data": _jpg64(cena)}}]}],
+                     "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
+            for m in ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                                  headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, json=corpo, timeout=120)
+                if r.status_code < 400:
+                    resp = _json(r.json()["candidates"][0]["content"]["parts"][0]["text"]); break
+                print("gemini", m, r.status_code, r.text[:200], file=sys.stderr)
+            else:
+                raise RuntimeError("gemini indisponível")
+        else:  # reserva: Llama 4 Scout no Cloudflare, com as duas fotos lado a lado (esquerda = 1, direita = 2)
+            a, b = prod.convert("RGB").copy(), cena.convert("RGB").copy()
+            a.thumbnail((560, 700)); b.thumbnail((560, 700))
+            lado = Image.new("RGB", (a.width + b.width + 20, max(a.height, b.height)), "white"); lado.paste(a, (0, 0)); lado.paste(b, (a.width + 20, 0))
+            texto = pedido.replace("Image 1 is", "The LEFT half (image 1) is").replace("Image 2 is", "The RIGHT half (image 2) is")
+            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/meta/llama-4-scout-17b-16e-instruct",
+                              headers={"Authorization": "Bearer " + os.environ["CF_API_TOKEN"]}, timeout=180,
+                              json={"messages": [{"role": "user", "content": [{"type": "text", "text": texto},
+                                    {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + _jpg64(lado, 1120)}}]}],
+                                    "temperature": 0, "max_tokens": 400})
+            if r.status_code >= 400:
+                raise RuntimeError(f"scout {r.status_code}: {r.text[:200]}")
+            resp = _json(r.json().get("result", {}).get("response"))
+    except Exception as e:
+        return False, f"revisor falhou: {e}", {}
+    defeitos = [k for k in PERGUNTAS if resp.get(k) is not False]
+    visto = norm(str(resp.get("comodo_visto", "")))
+    if comodo.split()[0] not in visto and visto not in comodo:
+        defeitos.append(f"comodo_visto={visto}")
+    return not defeitos, ", ".join(defeitos) + (" | " + str(resp.get("motivo", "")) if defeitos else ""), resp
+
+
+CORRECAO = {
+    "produto_diferente": "Copy the product from image 0 exactly, with the same shape, color, material and parts.",
+    "produto_ausente": "The product must be large, centered and clearly visible.",
+    "produto_duplicado": "Show only one single product.",
+    "objeto_flutuando": "Every object stands firmly on a surface or is fixed to the wall; nothing floats.",
+    "fora_do_comodo": "Only items that belong in this room.",
+    "deformado": "Clean realistic geometry, no warped shapes.",
+    "texto_estranho": "No text, letters or logos.",
+}
 
 
 # ---------------- texto ----------------
@@ -222,7 +302,8 @@ def rodape(img, selo_ia):
 
 # ---------------- teste ----------------
 TEMAS = {
-    "sala": dict(serie="Da série:", titulo="montando uma casa aconchegante com achados lindos", destaque="aconchegante",
+    "sala": dict(comodo="living room", excluir=r"banheiro|cozinha|pia|chuveiro|box", proibido="kitchen utensils, food, bathroom items, toilets",
+                 serie="Da série:", titulo="montando uma casa aconchegante com achados lindos", destaque="aconchegante",
                  linha="da Shopee", palavra="CASA", fundo_capa="cozy living room interior", fundo_prod="living room interior warm",
                  itens=[(r"abajur|luminaria de mesa", "on a wooden nightstand beside a bed with linen bedding"),
                         (r"mesa lateral|mesinha|mesa de canto", "next to a beige sofa with a knitted throw in a cozy living room"),
@@ -230,7 +311,9 @@ TEMAS = {
                         (r"\bvaso", "on a wooden sideboard in a cozy living room"),
                         (r"espelho", "on the wall of a cozy entryway above a cane bench"),
                         (r"cesto|cesta", "on the floor of a cozy living room next to a sofa")]),
-    "banheiro": dict(serie="Da série:", titulo="deixando o banheiro com cara de spa", destaque="spa",
+    "banheiro": dict(comodo="bathroom", excluir=r"cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe",
+                 proibido="food, kitchen utensils, kitchen paper towels, pots, trays floating, bedroom or living room furniture",
+                 serie="Da série:", titulo="deixando o banheiro com cara de spa", destaque="spa",
                  linha="achados da Shopee", palavra="CASA",
                  capa="A cozy small modern bathroom like a spa, light beige tiles, wooden vanity with a round mirror, warm LED light, "
                       "rolled white towels, plants, candles, the upper half of the frame is a calm softly lit wall",
@@ -258,9 +341,10 @@ def main():
     random.seed(int(os.environ.get("SEMENTE", "7")))
     saida = Path(os.environ.get("SAIDA", RAIZ.parent / "carrossel-teste")); saida.mkdir(parents=True, exist_ok=True)
     linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
-    usados = set(); info = []
+    usados = set(); info = []; revisao = []; ids_usados = set()
     t = TEMAS[os.environ.get("TEMA", "sala")]
-    for velho in saida.glob("*.jpg"):
+    rej = saida / "rejeitadas"; rej.mkdir(exist_ok=True)
+    for velho in list(saida.glob("*.jpg")) + list(rej.glob("*.jpg")):
         velho.unlink()
     ia_capa = False
     try:
@@ -274,17 +358,38 @@ def main():
     capa(fc, t["serie"], t["titulo"], t["destaque"], t["linha"], ia_capa).save(saida / "01-capa.jpg", quality=92)
     k = 2; ultimo = fc
     for rx, onde in t["itens"]:
-        cand = [l for l in linhas if len(l) >= 6 and "magalu" not in norm(l[1]) and "magazine" not in norm(l[1]) and re.search(rx, norm(l[3])) and l[5].startswith("http")]
+        cand = [l for l in linhas if len(l) >= 6 and "magalu" not in norm(l[1]) and "magazine" not in norm(l[1])
+                and re.search(rx, norm(l[3])) and not re.search(t["excluir"], norm(l[3])) and l[2] not in ids_usados and l[5].startswith("http")]
         random.shuffle(cand)
-        for l in cand[:4]:
+        feito = False
+        for l in cand[:3]:
             try:
-                img, ia = produto_na_cena(l[5], onde, t["fundo_prod"], usados)
-                slide_produto(img, nome_bonito(l[3]), "esq" if k % 2 else "dir", ia).save(saida / f"{k:02d}-produto.jpg", quality=92)
-                info.append({"slide": k, "produto": l[3], "loja": l[1], "id": l[2], "ia": ia}); k += 1; ultimo = img; break
+                prod = baixar_img(l[5])
             except Exception as e:
-                print("pulei", l[2], e, file=sys.stderr)
+                print("foto falhou", l[2], e, file=sys.stderr); continue
+            extra = ""
+            for tent in range(1, 4):
+                try:
+                    img, ia = produto_na_cena(l[5], onde, t["fundo_prod"], usados, prod=prod, extra=extra,
+                                              semente=random.randint(1, 10**6), proibido=t["proibido"])
+                except Exception as e:
+                    print("gerar falhou", l[2], e, file=sys.stderr); break
+                ok, motivo, resp = revisar(prod, img, t["comodo"]) if ia else (False, "sem IA (montagem barrada)", {})
+                revisao.append({"id": l[2], "produto": l[3][:80], "tentativa": tent, "aprovada": ok, "motivo": motivo})
+                print("revisão", l[2], tent, ok, motivo, file=sys.stderr)
+                if ok:
+                    slide_produto(img, nome_bonito(l[3]), "esq" if k % 2 else "dir", ia).save(saida / f"{k:02d}-produto.jpg", quality=92)
+                    info.append({"slide": k, "produto": l[3], "loja": l[1], "id": l[2], "ia": ia, "tentativas": tent})
+                    k += 1; ultimo = img; ids_usados.add(l[2]); feito = True; break
+                img.save(rej / f"{l[2]}-t{tent}.jpg", quality=80)
+                extra = " ".join(CORRECAO.get(d.split("=")[0], "") for d in motivo.split(" | ")[0].split(", "))
+                if tent == 2:
+                    extra += " Simple clean composition on a plain surface."
+            if feito:
+                break
     slide_final(ultimo, t["palavra"]).save(saida / f"{k:02d}-final.jpg", quality=92)
     (saida / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))
+    (saida / "revisao.json").write_text(json.dumps(revisao, ensure_ascii=False, indent=1))
     print(json.dumps(info, ensure_ascii=False, indent=1))
 
 
