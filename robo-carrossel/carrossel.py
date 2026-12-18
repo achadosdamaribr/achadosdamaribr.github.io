@@ -213,6 +213,11 @@ def rodape(img, selo_ia):
     pil = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ImageDraw.Draw(pil).rounded_rectangle([x - 22, y - 8, x + w + 22, y + 38], 24, fill=(255, 255, 255, 70))
     img.alpha_composite(pil); d.text((x, y - 2), t, font=f, fill=(255, 255, 255, 235))
+    if selo_ia:
+        fi = fonte("Nunito.ttf", 22, 600); ti = "imagem ilustrativa feita com IA"
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((W - 40 - largura(d, ti, fi), H - 112), ti, font=fi, fill=(0, 0, 0, 160))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+        d.text((W - 40 - largura(d, ti, fi), H - 112), ti, font=fi, fill=(255, 255, 255, 220))
 
 
 # ---------------- teste ----------------
