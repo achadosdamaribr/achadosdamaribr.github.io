@@ -1,23 +1,37 @@
 [
  {
   "slide": 2,
-  "produto": "Luminária de Chão Articulada 80/120/160cm, Abajur de Chão E27 Máx. 60W Sem Lâmpada com Cabeça Ajustável e Interruptor de Pedal, Luminária de Piso para Leitura Sala Quarto Preto e Dourado Tieesa",
-  "loja": "Mercado Livre",
-  "id": "65324621",
-  "ia": false
+  "produto": "Luminaria Projetor De Estrelas Galaxy Abajur Quarto Criancas Star Master Combinação de Duas Cores",
+  "loja": "Shopee",
+  "id": "65311547",
+  "ia": true
  },
  {
   "slide": 3,
-  "produto": "Espelho Retangular de LED Quente Para Sala e Quarto Vmex",
-  "loja": "Mercado Livre",
-  "id": "65324510",
-  "ia": false
+  "produto": "Kit 4 Capas Almofada 40x40 Suede Luxo Zíper Invisível Decoração Sala Sofá Quarto Enxoval",
+  "loja": "Shopee",
+  "id": "65311769",
+  "ia": true
  },
  {
   "slide": 4,
-  "produto": "Carrinho Organizador 3 Prateleiras Multiuso Cesto Auxiliar Com Roda E Alça Irsina",
-  "loja": "Mercado Livre",
-  "id": "65323994",
-  "ia": false
+  "produto": "Kit 3 Vasos Decorativos Preto em Espiral Decoração Moderna para Sala e Estante",
+  "loja": "Shopee",
+  "id": "65311592",
+  "ia": true
+ },
+ {
+  "slide": 5,
+  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras Decoração Organizadora",
+  "loja": "Shopee",
+  "id": "65311691",
+  "ia": true
+ },
+ {
+  "slide": 6,
+  "produto": "Cesto De Roupa Grande 40x70/30x50CM Caixa Cesto Dobrável Para Roupas E Brinquedos Cesto Infantil Casa Caixa Organizado",
+  "loja": "Shopee",
+  "id": "65305103",
+  "ia": true
  }
 ]
