@@ -230,13 +230,27 @@ TEMAS = {
                         (r"\bvaso", "on a wooden sideboard in a cozy living room"),
                         (r"espelho", "on the wall of a cozy entryway above a cane bench"),
                         (r"cesto|cesta", "on the floor of a cozy living room next to a sofa")]),
+    "banheiro": dict(serie="Da série:", titulo="deixando o banheiro com cara de spa", destaque="spa",
+                 linha="achados da Shopee", palavra="CASA",
+                 capa="A cozy small modern bathroom like a spa, light beige tiles, wooden vanity with a round mirror, warm LED light, "
+                      "rolled white towels, plants, candles, the upper half of the frame is a calm softly lit wall",
+                 fundo_capa="bathroom interior", fundo_prod="bathroom interior",
+                 itens=[(r"espelh.*banheiro|espelheira|armario.*banheiro", "mounted on the wall of a cozy beige bathroom above a wooden vanity"),
+                        (r"saboneteira|dispenser|porta sabonete", "on a light stone bathroom countertop next to a sink with a plant"),
+                        (r"tapete.*banheiro|tapete.*antiderrapante", "on the floor of a cozy bathroom in front of the shower"),
+                        (r"organizador.*banheiro|prateleira.*banheiro|porta shampoo", "in a cozy beige bathroom with rolled towels"),
+                        (r"toalha", "neatly folded and hanging in a cozy spa-like bathroom"),
+                        (r"lixeira", "on the floor of a cozy beige bathroom next to the vanity")]),
 }
 
 
 def nome_bonito(n):
     n = re.sub(r"\(.*?\)|\[.*?\]", "", n)
+    n = re.sub(r"\b(kit|jogo)\s+\d+\s*", "", n, flags=re.I)
+    n = re.sub(r"\S*\d+\S*", "", n)
+    n = re.split(r"\b(com|para|em|de\s+\w+\s+e)\b", n, flags=re.I)[0] if len(n.split()) > 3 else n
     n = re.sub(r"\b(kit|com|para|de|do|da)\b\s*$", "", n, flags=re.I)
-    pal = n.lower().split()[:5]
+    pal = n.lower().split()[:4]
     return " ".join(pal)
 
 
@@ -245,12 +259,14 @@ def main():
     saida = Path(os.environ.get("SAIDA", RAIZ.parent / "carrossel-teste")); saida.mkdir(parents=True, exist_ok=True)
     linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
     usados = set(); info = []
-    t = TEMAS["sala"]
+    t = TEMAS[os.environ.get("TEMA", "sala")]
+    for velho in saida.glob("*.jpg"):
+        velho.unlink()
     ia_capa = False
     try:
         if os.environ.get("CF_API_TOKEN"):
-            fc = cloudflare("A cozy small modern living room at golden hour, beige sofa, round wooden coffee table, floor lamp, plants, "
-                            "the upper half of the frame is a calm softly lit wall, " + ESTILO); ia_capa = True
+            fc = cloudflare(t.get("capa", "A cozy small modern living room at golden hour, beige sofa, round wooden coffee table, "
+                            "floor lamp, plants, the upper half of the frame is a calm softly lit wall") + ", " + ESTILO); ia_capa = True
         else:
             fc = pixabay(t["fundo_capa"], usados)
     except Exception:
