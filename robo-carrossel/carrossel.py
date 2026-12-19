@@ -77,6 +77,8 @@ def cloudflare(prompt, ref=None, semente=None):
             j = r.json(); im = (j.get("result") or {}).get("image") or j.get("image")
             return cobrir(Image.open(io.BytesIO(base64.b64decode(im))).convert("RGB"))
         print("cloudflare falhou", m, r.status_code, r.text[:200], file=sys.stderr)
+        if r.status_code == 429 and "daily free allocation" in r.text:
+            print("COTA DO CLOUDFLARE ESGOTADA: parando sem gerar nada", file=sys.stderr); sys.exit(0)
     raise RuntimeError("cloudflare indisponível")
 
 
