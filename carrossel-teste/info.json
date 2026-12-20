@@ -1,1 +1,42 @@
-[]
+[
+ {
+  "slide": 2,
+  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
+  "loja": "Mercado Livre",
+  "id": "65324792",
+  "ia": true,
+  "tentativas": 1
+ },
+ {
+  "slide": 3,
+  "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
+  "loja": "Shopee",
+  "id": "65305082",
+  "ia": true,
+  "tentativas": 3
+ },
+ {
+  "slide": 4,
+  "produto": "1/2 Peças Suporte de Canto e Reta Porta Shampoo Prateleira Para Banheiro Organizador com Adesivo",
+  "loja": "Shopee",
+  "id": "65304917",
+  "ia": true,
+  "tentativas": 1
+ },
+ {
+  "slide": 5,
+  "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavanderia USB Lava Louças Branco com USB",
+  "loja": "Shopee",
+  "id": "65326427",
+  "ia": true,
+  "tentativas": 1
+ },
+ {
+  "slide": 6,
+  "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
+  "loja": "Mercado Livre",
+  "id": "65323988",
+  "ia": true,
+  "tentativas": 1
+ }
+]

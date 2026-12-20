@@ -3,231 +3,49 @@
   "id": "65324792",
   "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
   "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324792",
-  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324792",
-  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311694",
-  "produto": "Armário Espelheira De Banheiro Aéreo com Porta, Nichos e Prateleira COMPACTO e F",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311694",
-  "produto": "Armário Espelheira De Banheiro Aéreo com Porta, Nichos e Prateleira COMPACTO e F",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311694",
-  "produto": "Armário Espelheira De Banheiro Aéreo com Porta, Nichos e Prateleira COMPACTO e F",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311691",
-  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras De",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311691",
-  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras De",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311691",
-  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras De",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65305088",
-  "produto": "Tapete Natal Antiderrapante para Entrada de Casa Porta 34x58cm Várias Estampas",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65305088",
-  "produto": "Tapete Natal Antiderrapante para Entrada de Casa Porta 34x58cm Várias Estampas",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65305088",
-  "produto": "Tapete Natal Antiderrapante para Entrada de Casa Porta 34x58cm Várias Estampas",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "aprovada": true,
+  "motivo": ""
  },
  {
   "id": "65305082",
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 1,
   "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "motivo": "texto_estranho | Extra text on product"
  },
  {
   "id": "65305082",
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 2,
   "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "motivo": "texto_estranho | Extra text on product"
  },
  {
   "id": "65305082",
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "aprovada": true,
+  "motivo": ""
  },
  {
   "id": "65304917",
   "produto": "1/2 Peças Suporte de Canto e Reta Porta Shampoo Prateleira Para Banheiro Organiz",
   "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "aprovada": true,
+  "motivo": ""
  },
  {
-  "id": "65304917",
-  "produto": "1/2 Peças Suporte de Canto e Reta Porta Shampoo Prateleira Para Banheiro Organiz",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65304917",
-  "produto": "1/2 Peças Suporte de Canto e Reta Porta Shampoo Prateleira Para Banheiro Organiz",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311604",
-  "produto": "Prateleira Organizadora Multifuncional com Prateleiras Para Banheiro",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311604",
-  "produto": "Prateleira Organizadora Multifuncional com Prateleiras Para Banheiro",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65311604",
-  "produto": "Prateleira Organizadora Multifuncional com Prateleiras Para Banheiro",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324060",
-  "produto": "Organizador Multiuso Dobrável Roupas Edredom Toalhas P 24lts Cinza",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324060",
-  "produto": "Organizador Multiuso Dobrável Roupas Edredom Toalhas P 24lts Cinza",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324060",
-  "produto": "Organizador Multiuso Dobrável Roupas Edredom Toalhas P 24lts Cinza",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324084",
-  "produto": "Kit 5 Colmeia Organizadora Sapatos Tênis Toalhas 40x25x30cm Branco",
-  "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324084",
-  "produto": "Kit 5 Colmeia Organizadora Sapatos Tênis Toalhas 40x25x30cm Branco",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65324084",
-  "produto": "Kit 5 Colmeia Organizadora Sapatos Tênis Toalhas 40x25x30cm Branco",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65326430",
+  "id": "65326427",
   "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavand",
   "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65326430",
-  "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavand",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65326430",
-  "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavand",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "aprovada": true,
+  "motivo": ""
  },
  {
   "id": "65323988",
   "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
   "tentativa": 1,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65323988",
-  "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
-  "tentativa": 2,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
- },
- {
-  "id": "65323988",
-  "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
-  "tentativa": 3,
-  "aprovada": false,
-  "motivo": "sem IA (montagem barrada)"
+  "aprovada": true,
+  "motivo": ""
  }
 ]
