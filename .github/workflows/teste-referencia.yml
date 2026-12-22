@@ -14,7 +14,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q requests pillow
+      - name: Instalar
+        run: |
+          pip install -q requests pillow
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/google/fonts.git /tmp/gf
+          git -C /tmp/gf sparse-checkout set ofl/nunito ofl/dancingscript ofl/josefinsans ofl/playfairdisplay
+          mkdir -p robo-carrossel/fontes
+          cp "/tmp/gf/ofl/nunito/Nunito[wght].ttf" robo-carrossel/fontes/Nunito.ttf
+          cp "/tmp/gf/ofl/dancingscript/DancingScript[wght].ttf" robo-carrossel/fontes/DancingScript.ttf
+          cp "/tmp/gf/ofl/josefinsans/JosefinSans[wght].ttf" robo-carrossel/fontes/JosefinSans.ttf
+          cp "/tmp/gf/ofl/playfairdisplay/PlayfairDisplay-Italic[wght].ttf" robo-carrossel/fontes/PlayfairDisplay-Italic.ttf
       - name: Testar
         working-directory: robo-carrossel
         env:
@@ -23,7 +32,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
-        run: python teste_referencia.py
+        run: python ensaio.py
       - name: Guardar
         if: always()
         run: |

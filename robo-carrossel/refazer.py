@@ -24,9 +24,11 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     l = ["", q["loja"], pid, q["nome"], "", q["foto"]] if q.get("foto") else next(r for r in linhas if len(r) >= 6 and r[2] == pid)
     rx, onde, comodo = next(i for i in t["itens"] if re.search(i[0], C.norm(l[3])))
     prod = P.foto_produto(l); extra = ""
-    for tent in range(1, 4):
-        img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo])
-        ok, motivo, resp = C.revisar(prod, img, comodo)
+    acao = P.acao_da_mao(l[3]) if q.get("mao") else None
+    for tent in range(1, 5 if acao else 4):
+        mao = acao if tent <= 2 else None
+        img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo], mao=mao)
+        ok, motivo, resp = C.revisar(prod, img, comodo, bool(mao))
         print("revisão", pid, tent, ok, motivo, file=sys.stderr)
         if ok:
             nome = str(resp.get("nome_curto") or "").strip().lower() or C.nome_bonito(l[3])

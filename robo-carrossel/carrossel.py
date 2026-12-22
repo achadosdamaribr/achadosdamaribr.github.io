@@ -87,7 +87,13 @@ ESTILO = ("photorealistic interior photograph for a home decor Instagram, cozy m
           "magazine quality, no text, no letters, no logos, no watermark, no people")
 
 
-def produto_na_cena(foto, onde, busca_fundo, usados, prod=None, extra="", semente=None, proibido=""):
+# Mão usando o produto (22/12, aprovado pela Mariana): só mão e antebraço, nunca rosto.
+MAO = ("A real woman's hand with short natural nails and a cozy cream knit sleeve enters from the side of the frame and {acao}. Only one hand and part of the forearm are visible, "
+       "anatomically correct with five fingers, the hand stays in front of the product and touches it naturally, never passing through it. No face, no body, no other hands. "
+       "Candid photo taken with a phone at home, natural window light mixed with a warm lamp, real textures. ")
+
+
+def produto_na_cena(foto, onde, busca_fundo, usados, prod=None, extra="", semente=None, proibido="", mao=None):
     """Produto real dentro do ambiente. Devolve (imagem, feito_com_ia)."""
     prod = prod or baixar_img(foto)
     if os.environ.get("CF_API_TOKEN"):
@@ -95,7 +101,7 @@ def produto_na_cena(foto, onde, busca_fundo, usados, prod=None, extra="", sement
             p = (f"Place exactly one of the product from image 0 {onde}. Keep the product identical: same shape, colors, materials, proportions "
                  f"and details. The product rests naturally on a real surface or is mounted on a wall, never floating. "
                  f"The product is the clear main subject, fully visible, in the lower two thirds of the frame. {extra} "
-                 f"Do not include {proibido}. " + ESTILO)
+                 f"Do not include {proibido}. " + (MAO.format(acao=mao) + ESTILO.replace(", no people", "") if mao else ESTILO))
             return cloudflare(p, prod, semente), True
         except Exception as e:
             print("sem IA:", e, file=sys.stderr)
@@ -132,6 +138,13 @@ PERGUNTAS = {
 }
 
 
+PERGUNTAS_MAO = {
+    "mao_errada": "the hand in image 2 is wrong: more than one hand, not exactly five plausible fingers, fused or twisted fingers, or an impossible grip",
+    "mao_atravessa": "the hand or a finger in image 2 passes through, merges with or goes inside a solid part of the product (glass, lid, wood, fabric), or an object that should be there is cut or missing behind the hand",
+    "rosto": "image 2 shows a face, a head or a body beyond one hand and forearm",
+}
+
+
 def _jpg64(im, lado=768):
     im = im.convert("RGB").copy(); im.thumbnail((lado, lado)); b = io.BytesIO(); im.save(b, "JPEG", quality=85)
     return base64.b64encode(b.getvalue()).decode()
@@ -140,13 +153,14 @@ def _jpg64(im, lado=768):
 def _json(txt):
     if isinstance(txt, dict):
         return txt
-    m = re.search(r"\{.*\}", txt or "", re.S)
-    return json.loads(m.group(0)) if m else {}
+    i = (txt or "").find("{")  # lê só o primeiro objeto: às vezes o Gemini manda sobra depois
+    return json.JSONDecoder().raw_decode(txt[i:])[0] if i >= 0 else {}
 
 
-def revisar(prod, cena, comodo):
+def revisar(prod, cena, comodo, mao=False):
     """Juiz: devolve (aprovada, motivo, respostas). Na dúvida ou se der erro, reprova."""
-    itens = "\n".join(f'- "{k}": true if {v.format(comodo=comodo)}' for k, v in PERGUNTAS.items())
+    perguntas = {**PERGUNTAS, **(PERGUNTAS_MAO if mao else {})}
+    itens = "\n".join(f'- "{k}": true if {v.format(comodo=comodo)}' for k, v in perguntas.items())
     pedido = ("You are a strict quality reviewer for a home decor Instagram. Image 1 is the original product photo from the store. "
               f"Image 2 is an AI scene that should show that exact product in a cozy {comodo}. Answer only JSON with these boolean keys "
               f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect\n- \"nome_curto\": a short, simple Brazilian Portuguese name for the product in image 1, 2 to 4 words, lowercase, no brand, no model name, no measurements (e.g. \"espelheira com led\", \"porta-shampoo de canto\")")
@@ -178,7 +192,7 @@ def revisar(prod, cena, comodo):
             resp = _json(r.json().get("result", {}).get("response"))
     except Exception as e:
         return False, f"revisor falhou: {e}", {}
-    defeitos = [k for k in PERGUNTAS if resp.get(k) is not False]
+    defeitos = [k for k in perguntas if resp.get(k) is not False]
     visto = norm(str(resp.get("comodo_visto", "")))
     SIN = {"bathroom": "bathroom banheiro lavabo", "living room": "living sala estar", "kitchen": "kitchen cozinha",
            "bedroom": "bedroom quarto", "laundry": "laundry lavanderia area"}
@@ -188,6 +202,9 @@ def revisar(prod, cena, comodo):
 
 
 CORRECAO = {
+    "mao_errada": "Exactly one relaxed natural hand with five clearly separated fingers.",
+    "mao_atravessa": "The hand only touches the outside front of the product; every part of the product stays complete and solid.",
+    "rosto": "Only one hand and forearm, no face and no body.",
     "produto_diferente": "Copy the product from image 0 exactly, with the same shape, color, material and parts.",
     "produto_ausente": "The product must be large, centered and clearly visible.",
     "produto_duplicado": "Show only one single product.",

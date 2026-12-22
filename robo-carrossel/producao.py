@@ -97,6 +97,31 @@ TEMAS = [
 ]
 
 
+# Mão usando o produto: no máximo 2 slides por carrossel, nunca seguidos, só no que a mão usa de verdade.
+MAX_MAO = 2
+MAOS = [
+    (r"papel toalha|porta toalha|toalheiro|teto|parede|pendente|adesiv|capa de sofa|cortina|tapete|quadro|espelh", None),
+    (r"abajur|luminaria", "gently touches the lampshade as if turning the lamp on"),
+    (r"almofada", "fluffs the cushion"),
+    (r"manta|cobertor", "smooths the blanket"),
+    (r"toalha", "straightens the folded towel"),
+    (r"vela|difusor|umidificador", "sets it down on the surface, holding it from the side"),
+    (r"home spray|aromatizador|odorizador", "holds the bottle upright from the side"),
+    (r"\bvaso\b|planta artificial|flores artificiais|arranjo", "holds the side of the vase, putting it in place"),
+    (r"saboneteira|dispenser.*(sabonete|sabao)", "presses the top of the dispenser"),
+    (r"jogo de cama|lencol|travesseiro", "smooths the bedding"),
+    (r"cesto|cesta", "holds the rim of the basket, putting it in place"),
+    (r"pote", "holds the front jar from the outside, around its body"),
+    (r"mini processador|mixer|triturador", "holds the appliance by its body"),
+    (r"mop|esfregao|vassoura|rodo", "holds the handle"),
+    (r"caixa organizadora|organizador.*(gaveta|geladeira|cozinha|banheiro)", "holds the outer edge, sliding it into place"),
+]
+
+
+def acao_da_mao(nome):
+    return next((a for rx, a in MAOS if re.search(rx, C.norm(nome))), None)
+
+
 # Ganchos por tema (22/12): cada um fala com uma pessoa/situação diferente. O 1º é o original do tema.
 # {n} vira a quantidade exata de achados do post (nunca prometer número diferente do que tem nos slides).
 # Tema = posição em TEMAS. (título, palavra em destaque)
@@ -251,24 +276,30 @@ def main():
             except Exception as e:
                 print("foto falhou", l[2], e, file=sys.stderr); continue
             extra = ""
-            for tent in range(1, 4):
+            acao = acao_da_mao(l[3])
+            if sum(p[3] for p in prontos) >= MAX_MAO or (prontos and prontos[-1][3]):
+                acao = None
+            for tent in range(1, 5 if acao else 4):  # com mão: 2 tentativas; se sair estranha, volta para a cena sem mão
+                mao = acao if tent <= 2 else None
+                if acao and tent == 3:
+                    extra = ""
                 try:
                     img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra,
-                                                semente=random.randint(1, 10**6), proibido=PROIB[comodo])
+                                                semente=random.randint(1, 10**6), proibido=PROIB[comodo], mao=mao)
                 except SystemExit:
                     raise
                 except Exception as e:
                     print("gerar falhou", l[2], e, file=sys.stderr); break
                 if not ia:
                     break
-                ok, motivo, resp = C.revisar(prod, img, comodo)
-                revisao.append({"id": l[2], "produto": l[3][:80], "tentativa": tent, "aprovada": ok, "motivo": motivo})
-                print("revisão", l[2], tent, ok, motivo, file=sys.stderr)
+                ok, motivo, resp = C.revisar(prod, img, comodo, bool(mao))
+                revisao.append({"id": l[2], "produto": l[3][:80], "tentativa": tent, "mao": bool(mao), "aprovada": ok, "motivo": motivo})
+                print("revisão", l[2], tent, "mão" if mao else "", ok, motivo, file=sys.stderr)
                 if ok:
                     nome = str(resp.get("nome_curto") or "").strip().lower()
                     if not (2 <= len(nome.split()) <= 5) or len(nome) > 40:
                         nome = C.nome_bonito(l[3])
-                    prontos.append((img, nome, l)); ids_usados.add(l[2]); feito = True; break
+                    prontos.append((img, nome, l, bool(mao))); ids_usados.add(l[2]); feito = True; break
                 extra = " ".join(C.CORRECAO.get(d.split("=")[0], "") for d in motivo.split(" | ")[0].split(", "))
                 if tent == 2:
                     extra += " Simple clean composition on a plain surface."
@@ -285,19 +316,19 @@ def main():
     t["titulo"] = titulo.replace("da Shopee", NOME_LOJA[loja])
     linha = linha_da_capa(t["titulo"], len(prontos), loja)
     cenas = saida / "cenas"; cenas.mkdir(exist_ok=True)  # cenas sem texto: ponto de partida dos vídeos
-    for img, nome, l in prontos:
+    for img, nome, l, _ in prontos:
         img.convert("RGB").save(cenas / f"{l[2]}.jpg", quality=92)
     fc = C.cloudflare(CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     arqs = ["01-capa.jpg"]
     estilo = E.proximo([f.get("estilo") for f in fila])  # nunca repete o estilo da capa anterior
     E.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True, estilo).save(saida / arqs[0], quality=92)
-    for k, (img, nome, l) in enumerate(prontos, 2):
+    for k, (img, nome, l, _) in enumerate(prontos, 2):
         a = f"{k:02d}-produto.jpg"; C.slide_produto(img, nome, "esq" if k % 2 else "dir", True).save(saida / a, quality=92); arqs.append(a)
     a = f"{len(prontos) + 2:02d}-final.jpg"; E.slide_final(prontos[-1][0], "CASA", estilo).save(saida / a, quality=92); arqs.append(a)
     texto = legenda(t["titulo"], [p[1] for p in prontos], lojas)
     item = {"data": data.strftime("%d/%m/%Y"), "hora": HORA, "redes": "FB+IG",
             "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"], "tema_id": i_tema, "destaque": t["destaque"], "linha": linha, "estilo": estilo,
-            "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3], "foto": p[2][5]} for p in prontos]}
+            "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3], "foto": p[2][5], "mao": p[3]} for p in prontos]}
     fila.append(item)
     fila_p.write_text(json.dumps(fila, ensure_ascii=False, indent=1))
     usados_p.write_text(json.dumps(sorted(ids_usados)))
