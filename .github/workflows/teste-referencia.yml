@@ -1,4 +1,4 @@
-name: Teste com foto real de ambiente (não publica)
+name: Ensaio do carrossel (não publica)
 on:
   push:
     paths: ["teste-referencia/disparar.txt"]

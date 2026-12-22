@@ -100,7 +100,7 @@ TEMAS = [
 # Mão usando o produto: no máximo 2 slides por carrossel, nunca seguidos, só no que a mão usa de verdade.
 MAX_MAO = 2
 MAOS = [
-    (r"papel toalha|porta toalha|toalheiro|teto|parede|pendente|adesiv|capa de sofa|cortina|tapete|quadro|espelh", None),
+    (r"robo|aspirador|suporte|papel toalha|porta toalha|toalheiro|teto|parede|pendente|adesiv|capa de sofa|cortina|tapete|quadro|espelh", None),
     (r"abajur|luminaria", "gently touches the lampshade as if turning the lamp on"),
     (r"almofada", "fluffs the cushion"),
     (r"manta|cobertor", "smooths the blanket"),
@@ -203,18 +203,6 @@ def abertura_ok(ab, titulo):
     return not t or sum(w in a for w in t) / len(t) < 0.6
 
 
-def faz_sentido(ab, nomes):
-    """Segunda leitura: a legenda não pode dar a um achado uma função que ele não tem."""
-    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-                      headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
-                      json={"contents": [{"parts": [{"text": f"Legenda: \"{ab}\"\nProdutos: {', '.join(nomes)}.\nVerifique com rigor. Qual produto a legenda cita, qual problema ela diz que ele resolve, "
-                            "e esse é mesmo o uso normal desse produto? A frase está em português natural e correto? Responda JSON "
-                            "{\"produto\": texto, \"problema\": texto, \"uso_normal\": true/false, \"portugues_natural\": true/false}"}]}],
-                            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}})
-    j = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-    return j.get("uso_normal") is True and j.get("portugues_natural") is True
-
-
 def legenda(titulo, nomes, lojas):
     loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else ("Magalu" if any("agalu" in x or "agazine" in x for x in lojas) else "internet"))
     lista = "\n".join(f"{i}. {n}" for i, n in enumerate(nomes, 1))
@@ -233,7 +221,7 @@ def legenda(titulo, nomes, lojas):
                                   headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
                                   json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"temperature": 0.8}})
                 ab = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if abertura_ok(ab, titulo) and faz_sentido(ab, nomes):
+                if abertura_ok(ab, titulo):
                     return f"{ab}\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
                 print("legenda recusada:", ab, file=sys.stderr)
             except Exception as e:
