@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Achado Lar – 7 estilos de capa em rodízio (pedido da Mariana, 22/12: as capas estavam todas iguais).
+"""Achado Lar – 7 estilos de capa (12 com as variações de cor) em rodízio (pedido da Mariana, 22/12: as capas estavam todas iguais).
 Cada estilo muda a fonte da frase principal, a fonte e a cor da palavra de destaque, o jeito de destacar e o alinhamento.
 O slide final do mesmo post usa o mesmo estilo. Base: as 18 referências de claude/referencias-legendas-na-foto.md."""
 import math, random, re
@@ -8,7 +8,8 @@ import carrossel as C
 
 W, H = C.W, C.H
 BRANCO, CREME, AMARELO = (255, 255, 255), (255, 244, 220), (255, 233, 140)
-CARAMELO, CEREJA, SALVIA, VINHO, ROSA = (201, 122, 58), (163, 25, 46), (104, 124, 82), (110, 18, 36), (250, 205, 212)
+ROSA, PESSEGO, VERDE_CLARO = (255, 205, 210), (255, 196, 140), (214, 226, 178)
+CARAMELO, CEREJA, VERDE, TERRACOTA = (201, 122, 58), (163, 25, 46), (62, 84, 48), (190, 92, 40)
 
 # base/dest = (arquivo, peso ou None, tamanho). modo = como a palavra é destacada.
 ESTILOS = {
@@ -18,16 +19,21 @@ ESTILOS = {
                       alinha="esq", serie=("Montserrat.ttf", 700, 34), serie_caps=True),
     "pincelada": dict(base=("LilitaOne.ttf", None, 100), dest=("LilitaOne.ttf", None, 122), cor=BRANCO, cor_d=BRANCO, modo="pincel", fundo=CEREJA,
                       alinha="centro", caps=True, serie=("Pacifico.ttf", None, 54)),
-    "cursiva":   dict(base=("Montserrat.ttf", 800, 78), dest=("Pacifico.ttf", None, 168), cor=BRANCO, cor_d=AMARELO, modo="nada", fundo=AMARELO,
+    "cursiva":   dict(base=("Montserrat.ttf", 800, 78), dest=("OleoScript-Bold.ttf", None, 172), cor=BRANCO, cor_d=AMARELO, modo="nada", fundo=AMARELO,
                       alinha="centro", sozinha=True, serie=("Montserrat.ttf", 700, 34), serie_caps=True),
-    "pilula":    dict(base=("Bitter.ttf", 850, 92), dest=("Bitter.ttf", 850, 98), cor=CREME, cor_d=BRANCO, modo="pilula", fundo=SALVIA,
+    "pilula":    dict(base=("Bitter.ttf", 900, 104), dest=("Bitter.ttf", 900, 112), cor=BRANCO, cor_d=BRANCO, modo="pilula", fundo=VERDE, escuro=85,
                       alinha="esq", serie=("Pacifico.ttf", None, 54)),
     "mao":       dict(base=("CaveatBrush.ttf", None, 112), dest=("Poppins-Black.ttf", None, 118), cor=BRANCO, cor_d=BRANCO, modo="circulo", fundo=AMARELO,
                       alinha="centro", caps_d=True, sozinha=True, serie=("CaveatBrush.ttf", None, 62)),
-    "adesivo":   dict(base=("Poppins-ExtraBold.ttf", None, 84), dest=("Shrikhand.ttf", None, 150), cor=BRANCO, cor_d=CEREJA, modo="adesivo", fundo=BRANCO,
+    "adesivo":   dict(base=("Poppins-ExtraBold.ttf", None, 84), dest=("TitanOne.ttf", None, 128), cor=BRANCO, cor_d=TERRACOTA, modo="adesivo", fundo=BRANCO,
                       alinha="centro", sozinha=True, serie=("Pacifico.ttf", None, 54)),
 }
-ORDEM = ["faixa", "revista", "pincelada", "cursiva", "pilula", "mao", "adesivo"]
+# Variações de cor (gosto da Mariana, 22/12: amou "revista" e "mao"; por isso aparecem mais vezes)
+for _n, _b, _m in [("revista-rosa", "revista", dict(cor_d=ROSA, fundo=ROSA)), ("revista-pessego", "revista", dict(cor_d=PESSEGO, fundo=PESSEGO)),
+                   ("revista-verde", "revista", dict(cor_d=VERDE_CLARO, fundo=VERDE_CLARO)), ("mao-rosa", "mao", dict(fundo=ROSA)),
+                   ("adesivo-verde", "adesivo", dict(cor_d=VERDE))]:
+    ESTILOS[_n] = {**ESTILOS[_b], **_m}
+ORDEM = ["faixa", "revista", "pincelada", "mao", "revista-rosa", "adesivo", "cursiva", "revista-pessego", "pilula", "mao-rosa", "revista-verde", "adesivo-verde"]
 
 
 def proximo(usados):
@@ -125,7 +131,7 @@ def bloco(img, titulo, destaque, nome, serie=None, linha=None, centro=0.36, maxw
     while linha and d.textlength(tl, font=fcap) > W - 130:
         fcap = C.fonte("Montserrat.ttf", fcap.size - 1, 700)
     base = topo + sum(alts); xs0 = x_esq if esq else (W - max(larg)) / 2
-    _escurecer(img, (min(xs0, (W - d.textlength(tl, font=fcap)) / 2 if linha and not esq else xs0), topo - (90 if serie else 0), xs0 + max(larg), base + (80 if linha else 0)))
+    _escurecer(img, (min(xs0, (W - d.textlength(tl, font=fcap)) / 2 if linha and not esq else xs0), topo - (90 if serie else 0), xs0 + max(larg), base + (80 if linha else 0)), e.get("escuro", 105))
     pos = []
     for l, w, a, (u, _) in zip(ls, larg, alts, hs):
         x = x_esq if esq else (W - w) / 2
