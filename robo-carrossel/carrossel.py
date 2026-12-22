@@ -195,7 +195,7 @@ def revisar(prod, cena, comodo, mao=False):
     defeitos = [k for k in perguntas if resp.get(k) is not False]
     visto = norm(str(resp.get("comodo_visto", "")))
     SIN = {"bathroom": "bathroom banheiro lavabo", "living room": "living sala estar", "kitchen": "kitchen cozinha",
-           "bedroom": "bedroom quarto", "laundry": "laundry lavanderia area"}
+           "bedroom": "bedroom quarto", "laundry room": "laundry lavanderia area servico"}
     if visto and not any(w in visto for w in SIN.get(comodo, comodo).split()):
         defeitos.append(f"comodo_visto={visto}")
     return not defeitos, ", ".join(defeitos) + (" | " + str(resp.get("motivo", "")) if defeitos else ""), resp

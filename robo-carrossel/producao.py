@@ -19,7 +19,7 @@ EXCL = {
     "living room": r"banheiro|cozinha|pia|chuveiro|box|vaso sanitario|panela",
     "kitchen": r"banheiro|vaso sanitario|chuveiro|box|cama|travesseiro|lencol|natal",
     "bedroom": r"cozinha|banheiro|panela|chuveiro|box|vaso sanitario|natal",
-    "laundry room": r"cozinha|banheiro|cama|panela|natal",
+    "laundry room": r"cozinha|banheiro|cama|panela|natal|louca|maquiagem|geladeira|talher",
 }
 PROIB = {
     "bathroom": "food, kitchen utensils, kitchen paper towels, pots, bedroom or living room furniture",
