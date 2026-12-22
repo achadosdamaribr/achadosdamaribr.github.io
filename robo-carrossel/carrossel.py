@@ -283,6 +283,16 @@ def slide_produto(foto, nome, canto, selo_ia, preco=None):
     x = 70 if canto == "esq" else W - 70 - max(largura(d, l, fn) for l in linhas)
     y = 110
 
+    # fundo claro atrás do nome: escurece o alto da foto só o necessário para a letra branca ficar legível
+    larg = int(max(largura(d, l, fn) for l in linhas)); fim = y + len(linhas) * alt
+    px = sorted(img.convert("L").crop((int(x), y, int(x) + larg, fim)).resize((40, 12)).getdata())
+    forca = int(max(0, min(175, (px[int(len(px) * .8)] - 95) * 1.35)))
+    if forca:
+        linha = Image.new("L", (1, H), 0)
+        for yy in range(fim + 260):
+            linha.putpixel((0, yy), forca if yy < fim else int(forca * (1 - (yy - fim) / 260) ** 1.6))
+        veu = Image.new("RGBA", (W, H), (48, 32, 22, 255)); veu.putalpha(linha.resize((W, H))); img.alpha_composite(veu)
+
     def tudo(dd, cor):
         for i, ln in enumerate(linhas):
             xx = x if canto == "esq" else W - 70 - largura(dd, ln, fn)

@@ -101,6 +101,7 @@ TEMAS = [
 MAX_MAO = 2
 MAOS = [
     (r"robo|aspirador|suporte|papel toalha|porta toalha|toalheiro|teto|parede|pendente|adesiv|capa de sofa|cortina|tapete|quadro|espelh", None),
+    (r"cesto|cesta", "holds the rim of the basket, putting it in place"),
     (r"abajur|luminaria", "gently touches the lampshade as if turning the lamp on"),
     (r"almofada", "fluffs the cushion"),
     (r"manta|cobertor", "smooths the blanket"),
@@ -110,7 +111,6 @@ MAOS = [
     (r"\bvaso\b|planta artificial|flores artificiais|arranjo", "holds the side of the vase, putting it in place"),
     (r"saboneteira|dispenser.*(sabonete|sabao)", "presses the top of the dispenser"),
     (r"jogo de cama|lencol|travesseiro", "smooths the bedding"),
-    (r"cesto|cesta", "holds the rim of the basket, putting it in place"),
     (r"pote", None),  # vidro: a mão atravessa o pote e o revisor não percebe (teste de 22/12)
     (r"mini processador|mixer|triturador", "holds the appliance by its body"),
     (r"mop|esfregao|vassoura|rodo", "holds the handle"),
