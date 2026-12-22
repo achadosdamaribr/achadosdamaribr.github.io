@@ -96,6 +96,49 @@ TEMAS = [
 ]
 
 
+# Ganchos por tema (22/12): cada um fala com uma pessoa/situação diferente. O 1º é o original do tema.
+# {n} vira a quantidade exata de achados do post (nunca prometer número diferente do que tem nos slides).
+# Tema = posição em TEMAS. (título, palavra em destaque)
+GANCHOS = [
+    [("parece caro, mas é da Shopee", "caro"),
+     ("sua sala alugada com cara de casa decorada", "decorada"),
+     ("{n} achados pra quando a visita diz que vem", "visita")],
+    [("{n} coisas que deixam sua casa mais cheirosa sem gastar muito", "cheirosa"),
+     ("pra abrir a porta e sentir cheiro de casa limpa", "cheiro"),
+     ("{n} achados pra casa cheirosa o dia todo", "cheirosa")],
+    [("{n} coisas que deixam sua casa mais bonita sem gastar muito", "bonita"),
+     ("sua sala pede um desses {n} detalhes", "detalhes"),
+     ("como mudar a sala sem trocar os móveis", "mudar")],
+    [("deixando o banheiro com cara de spa", "spa"),
+     ("{n} achados pra banheiro pequeno e sem graça", "pequeno"),
+     ("banheiro alugado também pode ser lindo", "lindo")],
+    [("{n} itens mais baratos na internet do que no mercado", "baratos"),
+     ("{n} achados pra quem quer a cozinha em ordem", "ordem"),
+     ("o básico da cozinha pra quem acabou de mudar", "básico")],
+    [("{n} pequenas mudanças que trazem paz pra sua casa", "paz"),
+     ("pra quem quer um quarto sem bagunça", "bagunça"),
+     ("{n} achados pra um quarto mais gostoso", "gostoso")],
+    [("eu não sabia que precisava disso até conhecer", "precisava"),
+     ("{n} achados que poupam trabalho em casa", "poupam"),
+     ("pra quem não quer passar o domingo arrumando a casa", "domingo")],
+    [("{n} coisas que deixam sua casa mais eficiente sem gastar muito", "eficiente"),
+     ("lavanderia pequena também pode ser organizada", "organizada"),
+     ("{n} achados pra quem lava roupa em pouco espaço", "espaço")],
+]
+
+
+def gancho_do_dia(vez, i, n):
+    """Título e destaque: cada vez que o tema volta, usa o próximo gancho dele."""
+    g = GANCHOS[i]; tit, dest = g[vez % len(g)]
+    return tit.replace("{n}", str(n)), dest
+
+
+def linha_da_capa(titulo, n, loja):
+    """Linha final da capa. Se o título ainda não diz quantos são, a linha diz."""
+    base = "achados " + NOME_LOJA.get(loja, "da internet")
+    return base if re.search(r"\d", titulo) else f"{n} {base}"
+
+
 # Mix de lojas (Mariana, 22/12): ~70% Mercado Livre, 10% Magalu, 20% Shopee (ciclo de 10 dias)
 CICLO_LOJAS = ["Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Mercado Livre"]
 # As fotos da Magalu não baixam no GitHub (o site bloqueia servidores). Enquanto não houver um jeito permitido,
@@ -120,26 +163,44 @@ def foto_produto(l):
     return C.baixar_img(l[5])
 
 
+CLICHE = re.compile(r"comiss|afiliad|\blinks?\b|coment|n[aã]o [eé] s[oó]|mais do que|transform|perfeit|diga adeus|segredo|incr[ií]ve|imperd|eleve|toque especial|"
+                    r"sabe aquel|j[aá] pensou|o melhor de tudo|separei|comprei|testei|aqui em casa|—", re.I)
+CHAMADA = ("💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n"
+           "🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.")
+
+
+def abertura_ok(ab, titulo):
+    """Barra legenda com cara de IA, que repete a capa ou promete o que não entregamos."""
+    if not ab or len(ab) > 300 or CLICHE.search(ab):
+        return False
+    a, t = C.norm(ab), [w for w in re.findall(r"[a-z]{4,}", C.norm(titulo))]
+    return not t or sum(w in a for w in t) / len(t) < 0.6
+
+
 def legenda(titulo, nomes, lojas):
     loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else ("Magalu" if any("agalu" in x or "agazine" in x for x in lojas) else "internet"))
     lista = "\n".join(f"{i}. {n}" for i, n in enumerate(nomes, 1))
-    fixo = ("💌 Comenta CASA que eu te mando os links no direct\n"
-            "🔗 Link do grupo na bio. Compra, entrega e troca são com a loja.")
     tags = "#achadolar #achadinhos #casaaconchegante #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
     if os.environ.get("GEMINI_KEY"):
-        pedido = (f"Escreva a abertura de uma legenda de Instagram em português do Brasil para um carrossel chamado \"{titulo}\" "
-                  f"com estes achados para casa: {', '.join(nomes)}. No máximo 2 frases curtas, tom de amiga, 1 ou 2 emojis, "
-                  "sem preço, sem hashtags, sem as palavras comissão, afiliado, link ou comenta. Responda só o texto.")
-        try:
-            r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-                              headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
-                              json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"temperature": 0.8}})
-            ab = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            if ab and not re.search(r"comiss|afiliad", ab, re.I) and len(ab) < 300:
-                return f"{ab}\n\n{lista}\n\n{fixo}\n\n{tags}"
-        except Exception as e:
-            print("legenda sem Gemini:", e, file=sys.stderr)
-    return f"{titulo[0].upper() + titulo[1:]} ✨ achados {NOME_LOJA.get(loja, 'da internet')} que eu salvei pra você.\n\n{lista}\n\n{fixo}\n\n{tags}"
+        pedido = (f"Escreva a abertura de uma legenda de Instagram em português do Brasil. A capa do carrossel já diz: \"{titulo}\". "
+                  f"Os achados são: {', '.join(nomes)}. No máximo 2 frases curtas, tom de amiga, 1 ou 2 emojis.\n"
+                  "Regras: 1) não repita nem reescreva a frase da capa, acrescente algo novo; "
+                  "2) comece por uma situação concreta do dia a dia que UM desses achados resolve, e cite esse achado; "
+                  "3) fale só do que qualquer pessoa vê pelo nome do produto: não invente medida, material, resultado, preço nem que você comprou, testou ou usa; "
+                  "4) nada de frase pronta: 'não é só X, é Y', 'transforme', 'perfeito', 'incrível', 'segredo', 'sabe aquele', 'separei'; "
+                  "5) sem travessão, sem hashtags e sem as palavras link, comenta, comissão ou afiliado. Responda só o texto.")
+        for tent in range(3):
+            try:
+                r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                                  headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
+                                  json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"temperature": 0.8}})
+                ab = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if abertura_ok(ab, titulo):
+                    return f"{ab}\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
+                print("legenda recusada:", ab, file=sys.stderr)
+            except Exception as e:
+                print("legenda sem Gemini:", e, file=sys.stderr)
+    return f"Qual desses combina mais com a sua casa? 🏡\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
 
 
 def main():
@@ -151,19 +212,25 @@ def main():
         print("já existe post para", data); return
     usados_p = POSTS / "usados.json"
     ids_usados = set(json.loads(usados_p.read_text())) if usados_p.exists() else set()
-    t = dict(TEMAS[(data.toordinal() + int(os.environ.get("DESLOCA", "0"))) % len(TEMAS)])
+    i_tema = (data.toordinal() + int(os.environ.get("DESLOCA", "0"))) % len(TEMAS)
+    t = dict(TEMAS[i_tema])
     loja = os.environ.get("LOJA") or CICLO_LOJAS[data.toordinal() % len(CICLO_LOJAS)]
     random.seed(data.toordinal())
     linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
-    def tem(lj):  # quantos itens do tema têm produto dessa loja
+    def tem(lj, i):  # quantos tipos de item do tema i têm produto dessa loja
         return sum(any(len(l) >= 6 and eh_loja(l, lj) and re.search(rx, C.norm(l[3])) and not re.search(EXCL[cm], C.norm(l[3]))
-                       and l[2] not in ids_usados and l[5].startswith("http") for l in linhas) for rx, _, cm in t["itens"])
-    ordem = [loja] + [x for x in ["Mercado Livre", "Magalu", "Shopee"] if x != loja]
-    if not MAGALU_OK:
-        ordem = [x for x in ordem if x != "Magalu"]
-    loja = next((x for x in ordem if tem(x) >= MIN_PRODUTOS + 1), loja)
+                       and l[2] not in ids_usados and l[5].startswith("http") for l in linhas) for rx, _, cm in TEMAS[i]["itens"])
+    if not MAGALU_OK and loja == "Magalu":
+        loja = "Mercado Livre"
+    # Primeiro troca o TEMA (sem repetir os 3 últimos), só depois a loja: assim o mix de lojas é respeitado.
+    recentes = {f.get("tema_id") for f in fila[-3:]}
+    roda = [(i_tema + k) % len(TEMAS) for k in range(len(TEMAS))]
+    lojas_ordem = [loja] + [x for x in ["Mercado Livre", "Magalu", "Shopee"] if x != loja and (x != "Magalu" or MAGALU_OK)]
+    opcoes = ([(lojas_ordem[0], i) for i in roda if i not in recentes] + [(x, i) for x in lojas_ordem[1:] for i in roda if i not in recentes]
+              + [(x, i) for x in lojas_ordem for i in roda])
+    loja, i_tema = next(((x, i) for x, i in opcoes if tem(x, i) >= MIN_PRODUTOS + 1), (loja, i_tema))
+    t = dict(TEMAS[i_tema])
     print("loja do dia:", loja, file=sys.stderr)
-    t["titulo"] = t["titulo"].replace("da Shopee", NOME_LOJA[loja])
     saida = POSTS / data.isoformat(); saida.mkdir(exist_ok=True)
     for v in saida.glob("*.jpg"):
         v.unlink()
@@ -212,7 +279,12 @@ def main():
             v.unlink()
         return
     lojas = {p[2][1] for p in prontos}
-    linha = "achados " + NOME_LOJA[loja]
+    titulo, t["destaque"] = gancho_do_dia(sum(f.get("tema_id") == i_tema for f in fila), i_tema, len(prontos))
+    t["titulo"] = titulo.replace("da Shopee", NOME_LOJA[loja])
+    linha = linha_da_capa(t["titulo"], len(prontos), loja)
+    cenas = saida / "cenas"; cenas.mkdir(exist_ok=True)  # cenas sem texto: ponto de partida dos vídeos
+    for img, nome, l in prontos:
+        img.convert("RGB").save(cenas / f"{l[2]}.jpg", quality=92)
     fc = C.cloudflare(CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     arqs = ["01-capa.jpg"]
     C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
@@ -221,7 +293,7 @@ def main():
     a = f"{len(prontos) + 2:02d}-final.jpg"; C.slide_final(prontos[-1][0], "CASA").save(saida / a, quality=92); arqs.append(a)
     texto = legenda(t["titulo"], [p[1] for p in prontos], lojas)
     item = {"data": data.strftime("%d/%m/%Y"), "hora": HORA, "redes": "FB+IG",
-            "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"],
+            "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"], "tema_id": i_tema, "destaque": t["destaque"], "linha": linha,
             "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3]} for p in prontos]}
     fila.append(item)
     fila_p.write_text(json.dumps(fila, ensure_ascii=False, indent=1))

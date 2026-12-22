@@ -9,7 +9,10 @@ data = os.environ["DATA"]  # AAAA-MM-DD
 fila = json.loads((P.POSTS / "fila.json").read_text())
 br = "/".join(reversed(data.split("-")))
 it = next(f for f in fila if f["data"] == br)
-t = dict(next(x for x in P.TEMAS if x["titulo"].replace("da Shopee", "") == re.sub(r"do Mercado Livre|da Magalu|da Shopee", "", it["tema"])))
+if "tema_id" in it:  # posts a partir de 24/12
+    t = dict(P.TEMAS[it["tema_id"]]); t["destaque"] = it["destaque"]
+else:
+    t = dict(next(x for x in P.TEMAS if x["titulo"].replace("da Shopee", "") == re.sub(r"do Mercado Livre|da Magalu|da Shopee", "", it["tema"])))
 t["titulo"] = it["tema"]
 saida = P.POSTS / data
 arqs = [u.rsplit("/", 1)[1] for u in it["imagens"]]
@@ -28,13 +31,14 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
             nome = str(resp.get("nome_curto") or "").strip().lower() or C.nome_bonito(l[3])
             a = arqs[k + 1]; num = int(a[:2])
             C.slide_produto(img, nome, "esq" if num % 2 else "dir", True).save(saida / a, quality=92)
+            (saida / "cenas").mkdir(exist_ok=True); img.convert("RGB").save(saida / "cenas" / f"{pid}.jpg", quality=92)
             break
         extra = " ".join(C.CORRECAO.get(d.split("=")[0], "") for d in motivo.split(" | ")[0].split(", "))
     else:
         print("não consegui refazer", pid, file=sys.stderr); sys.exit(1)
 if os.environ.get("REFAZER_CAPA"):
-    loja = it["legenda"]  # linha final igual à da capa original
-    linha = "achados " + P.NOME_LOJA.get(it.get("loja"), "da internet") if it.get("loja") else "achados da internet"
+    n = len(it["produtos"])
+    linha = it.get("linha") or P.linha_da_capa(t["titulo"], n, it.get("loja"))
     fc = C.cloudflare(P.CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
 print("ok")

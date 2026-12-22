@@ -285,9 +285,9 @@ def slide_final(foto, palavra):
     d = ImageDraw.Draw(img)
 
     def tudo(dd, cor):
-        fc = CURSIVA(80); t = "quer os links?"; dd.text(((W - largura(dd, t, fc)) / 2, 430), t, font=fc, fill=cor)
+        fc = CURSIVA(80); t = "quer achados assim?"; dd.text(((W - largura(dd, t, fc)) / 2, 430), t, font=fc, fill=cor)
         ft = TITULO(110); t = f"comenta {palavra}"; dd.text(((W - largura(dd, t, ft)) / 2, 540), t, font=ft, fill=cor)
-        fcap = CAPS(38); t = " ".join("QUE EU TE ENVIO NO DIRECT"); dd.text(((W - largura(dd, t, fcap)) / 2, 700), t, font=fcap, fill=cor)
+        fcap = CAPS(38); t = " ".join("E EU TE MOSTRO ONDE ACHAR"); dd.text(((W - largura(dd, t, fcap)) / 2, 700), t, font=fcap, fill=cor)
     sombra_texto(img, tudo)
     rodape(img, False)
     return img.convert("RGB")
