@@ -126,6 +126,7 @@ PERGUNTAS = {
     "produto_duplicado": "the product appears more than once in image 2 (unless image 1 itself shows a set)",
     "objeto_flutuando": "any object in image 2 floats in the air without support or is impossibly placed",
     "fora_do_comodo": "image 2 contains an item that does not belong in a {comodo} (e.g. kitchen items in a bathroom)",
+    "uso_errado": "the product in image 2 is placed or used in a way that makes no sense for what it is (e.g. a recessed ceiling light sitting on a table, a wall item lying on the floor)",
     "deformado": "image 2 has melted, warped, broken or nonsensical shapes",
     "texto_estranho": "image 2 has strange text, letters or logos that are not on the original product",
 }
@@ -192,6 +193,7 @@ CORRECAO = {
     "produto_duplicado": "Show only one single product.",
     "objeto_flutuando": "Every object stands firmly on a surface or is fixed to the wall; nothing floats.",
     "fora_do_comodo": "Only items that belong in this room.",
+    "uso_errado": "Show the product installed and used exactly as intended in real life.",
     "deformado": "Clean realistic geometry, no warped shapes.",
     "texto_estranho": "No text, letters or logos.",
 }
