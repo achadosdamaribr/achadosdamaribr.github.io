@@ -1,0 +1,114 @@
+[
+ {
+  "id": "76838990",
+  "produto": "42cm Escorredor De Louça Inox 3 Níveis Organizador De Cozina Preto",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "comodo_visto=lavanderia | "
+ },
+ {
+  "id": "76838990",
+  "produto": "42cm Escorredor De Louça Inox 3 Níveis Organizador De Cozina Preto",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842878",
+  "produto": "Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "comodo_visto=lavanderia | none"
+ },
+ {
+  "id": "76842878",
+  "produto": "Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, objeto_flutuando, uso_errado | The portable clothes dryer bag is completely missing, replaced by a strange white appliance with a metal arm sticking out."
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "comodo_visto=lavanderia | "
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_ausente, comodo_visto=sala | The product is completely missing from the scene."
+ },
+ {
+  "id": "66522465",
+  "produto": "Varal De Roupa Parede E Muro Retratil Reforçado 25metros Preto",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The product in image 2 has only 3 shelves instead of 6 shelves as shown in image 1."
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, comodo_visto=lavanderia | The product in image 1 is a tall 6-tier shelving unit, but in image 2 it has been modified to a smaller wall-mounted unit with only 4 tiers."
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The shelving unit in image 2 has significantly fewer shelves and a different structure compared to the original product in image 1."
+ },
+ {
+  "id": "76838978",
+  "produto": "Kit de 4 Cestos Organizadores de Tecido Cinza com Alças Marrons para Roupas Guar",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "produto_diferente | The basket in image 2 is missing the brown leather handles that were present on the product in image 1."
+ },
+ {
+  "id": "76838978",
+  "produto": "Kit de 4 Cestos Organizadores de Tecido Cinza com Alças Marrons para Roupas Guar",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76843328",
+  "produto": "Mini Mop De Pia  Rodinho De Pia Inteligente Dobravel Elegant Branco",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
