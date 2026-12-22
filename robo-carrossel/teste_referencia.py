@@ -77,29 +77,39 @@ def tentar(f, n=3):
             print("de novo:", e, file=sys.stderr)
 
 
-def main():
-    r = requests.get(os.environ["CATALOGO_CSV"], timeout=60); linhas = [l for l in csv.reader(io.StringIO(r.content.decode("utf-8"))) if len(l) >= 6 and l[2].strip().isdigit()]
+MAO = ("A real woman's hand with short natural nails and a cozy cream knit sleeve enters from the side of the frame and {acao}. Only one hand and part of the forearm are visible, anatomically correct with five fingers, no face, no body. "
+       "Candid photo taken with a phone at home, natural soft window light mixed with a warm lamp, real textures, slight natural imperfections, shallow depth of field, cozy lived-in Brazilian apartment, light wood, linen, plants. "
+       "No text, no letters, no logos added, no watermark, no other hands.")
+# (id, cômodo, onde, ação da mão)
+CASOS2 = [
+    ("76846892", "kitchen", "in a cozy kitchen with a wooden counter", "holds the product upright around its body"),
+    ("67884683", "kitchen", "on a light wooden kitchen counter", "gently lifts the lid of one of the jars"),
+    ("68708085", "bedroom", "on a wooden nightstand beside a bed with linen bedding", "touches the lampshade as if turning the lamp on"),
+    ("76839035", "living room", "in a bright cozy living room", "adjusts the basket on a small wooden bench, holding its rim"),
+    ("76842884", "laundry room", "in a small tidy laundry area", "drops a folded beige towel into the basket"),
+    ("69785370", "living room", "draped over the arm of a beige sofa", "smooths the blanket"),
+]
+
+
+def main2():
+    r = requests.get(os.environ["CATALOGO_CSV"], timeout=60); linhas = [l for l in csv.reader(io.StringIO(r.content.decode("utf-8"))) if len(l) >= 6]
     info = []
-    for n, (pid, buscas, objeto, mao, comodo, onde) in enumerate(CASOS):
-        l = next((x for x in linhas if x[2] == pid), None)
+    for n, (pid, comodo, onde, acao) in enumerate(CASOS2):
+        l = next(x for x in linhas if x[2] == pid)
         try:
             prod = P.foto_produto(l)
         except Exception as e:
             print("sem produto", pid, e, file=sys.stderr); continue
-        prod.convert("RGB").save(SAIDA / f"{n}-0produto.jpg"); d = {"caso": n, "produto": l[3], "loja": l[1], "id": l[2]}; info.append(d)
-        pa = (f"Place exactly one of the product from image 0 {onde}. Keep the product identical: same shape, colors, materials, proportions and details. The product rests naturally on a real surface, never floating. "
-              "The product is the clear main subject, fully visible, in the lower two thirds of the frame. " + C.ESTILO)
-        a = tentar(lambda: C.cloudflare(pa, prod, random.randint(1, 10**6)))
-        if a:
-            a.save(SAIDA / f"{n}-2atual.jpg", quality=90); d["atual"] = C.revisar(prod, a, comodo)[:2]
-        ref = referencia(buscas, objeto, mao, prod)
-        if not ref:
-            d["ref"] = "nenhuma foto serviu"; continue
-        h, foto, obj = ref; C.cobrir(foto).resize((540, 675)).save(SAIDA / f"{n}-1ambiente.jpg"); d["ref"] = h["pageURL"]; d["objeto"] = obj
-        b = tentar(lambda: editar(prod, foto, obj, mao))
-        if b:
-            b.save(SAIDA / f"{n}-3novo.jpg", quality=90); d["novo"] = C.revisar(prod, b, comodo)[:2]
-    (SAIDA / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1)); print(json.dumps(info, ensure_ascii=False, indent=1))
+        prod.convert("RGB").save(SAIDA / f"m{n}-0produto.jpg")
+        pr = (f"Photograph of the product from image 0 {onde}. Keep the product identical: same shape, colors, materials, number of pieces, proportions and details, at real-life size. It is the clear main subject, sharp and fully visible, "
+              "in the lower two thirds of the frame. " + MAO.format(acao=acao))
+        for k in (1, 2):
+            im = tentar(lambda: C.cloudflare(pr, prod, random.randint(1, 10**6)))
+            if im:
+                im.save(SAIDA / f"m{n}-{k}mao.jpg", quality=90)
+                j = gemini([{"text": "PRODUCT:"}, img_p(prod), {"text": "SCENE:"}, img_p(im), {"text": 'Strict check of the SCENE. JSON booleans, true = DEFECT: "mao_errada" (more than one hand, wrong number of fingers, fused, broken or impossible grip), "rosto" (any face or body), "flutuando", "produto_diferente". Plus "motivo".'}])
+                info.append({"caso": n, "k": k, "produto": l[3][:60], "revisor": C.revisar(prod, im, comodo)[:2], "mao": j})
+    (SAIDA / "info-mao.json").write_text(json.dumps(info, ensure_ascii=False, indent=1)); print(json.dumps(info, ensure_ascii=False))
 
 
-main()
+main2()
