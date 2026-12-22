@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Achado Lar – 7 estilos de capa (12 com as variações de cor) em rodízio (pedido da Mariana, 22/12: as capas estavam todas iguais).
+"""Achado Lar – rodízio de 12 capas em rodízio (pedido da Mariana, 22/12: as capas estavam todas iguais).
 Cada estilo muda a fonte da frase principal, a fonte e a cor da palavra de destaque, o jeito de destacar e o alinhamento.
 O slide final do mesmo post usa o mesmo estilo. Base: as 18 referências de claude/referencias-legendas-na-foto.md."""
-import math, random, re
+import math, re
 from PIL import Image, ImageDraw, ImageFilter
 import carrossel as C
 
@@ -12,28 +12,30 @@ ROSA, PESSEGO, VERDE_CLARO = (255, 205, 210), (255, 196, 140), (214, 226, 178)
 CARAMELO, CEREJA, VERDE, TERRACOTA = (201, 122, 58), (163, 25, 46), (62, 84, 48), (190, 92, 40)
 
 # base/dest = (arquivo, peso ou None, tamanho). modo = como a palavra é destacada.
+VINHO, BLUSH = (122, 24, 44), (252, 228, 228)
 ESTILOS = {
+    # delicados, clássicos e femininos (pedido da Mariana, 22/12 à noite: pincelada e adesivo estavam grosseiros)
+    "princesa":  dict(base=("Cormorant.ttf", 700, 122), dest=("GreatVibes.ttf", None, 245), cor=BRANCO, cor_d=BRANCO, modo="brilho", fundo=ROSA, traco=2,
+                      alinha="centro", sozinha=True, serie=("Montserrat.ttf", 700, 34), serie_caps=True),
+    "seda":      dict(base=("Cormorant.ttf", 700, 122), dest=("Cormorant-Italic.ttf", 700, 164), cor=BRANCO, cor_d=VINHO, modo="seda", fundo=BLUSH,
+                      alinha="centro", sozinha=True, serie=("Montserrat.ttf", 700, 34), serie_caps=True),
     "faixa":     dict(base=("Nunito.ttf", 850, 96), dest=("Nunito.ttf", 850, 96), cor=BRANCO, cor_d=BRANCO, modo="faixa", fundo=CARAMELO,
                       alinha="centro", serie=("DancingScript.ttf", 600, 70)),
     "revista":   dict(base=("PlayfairDisplay.ttf", 800, 92), dest=("PlayfairDisplay-Italic.ttf", 800, 150), cor=CREME, cor_d=AMARELO, modo="risco", fundo=AMARELO,
                       alinha="esq", serie=("Montserrat.ttf", 700, 34), serie_caps=True),
-    "pincelada": dict(base=("LilitaOne.ttf", None, 100), dest=("LilitaOne.ttf", None, 122), cor=BRANCO, cor_d=BRANCO, modo="pincel", fundo=CEREJA,
-                      alinha="centro", caps=True, serie=("Pacifico.ttf", None, 54)),
     "cursiva":   dict(base=("Montserrat.ttf", 800, 78), dest=("OleoScript-Bold.ttf", None, 172), cor=BRANCO, cor_d=AMARELO, modo="nada", fundo=AMARELO,
                       alinha="centro", sozinha=True, serie=("Montserrat.ttf", 700, 34), serie_caps=True),
     "pilula":    dict(base=("Bitter.ttf", 900, 104), dest=("Bitter.ttf", 900, 112), cor=BRANCO, cor_d=BRANCO, modo="pilula", fundo=VERDE, escuro=85,
                       alinha="esq", serie=("Pacifico.ttf", None, 54)),
     "mao":       dict(base=("CaveatBrush.ttf", None, 112), dest=("Poppins-Black.ttf", None, 118), cor=BRANCO, cor_d=BRANCO, modo="circulo", fundo=AMARELO,
                       alinha="centro", caps_d=True, sozinha=True, serie=("CaveatBrush.ttf", None, 62)),
-    "adesivo":   dict(base=("Poppins-ExtraBold.ttf", None, 84), dest=("TitanOne.ttf", None, 128), cor=BRANCO, cor_d=TERRACOTA, modo="adesivo", fundo=BRANCO,
-                      alinha="centro", sozinha=True, serie=("Pacifico.ttf", None, 54)),
 }
 # Variações de cor (gosto da Mariana, 22/12: amou "revista" e "mao"; por isso aparecem mais vezes)
 for _n, _b, _m in [("revista-rosa", "revista", dict(cor_d=ROSA, fundo=ROSA)), ("revista-pessego", "revista", dict(cor_d=PESSEGO, fundo=PESSEGO)),
                    ("revista-verde", "revista", dict(cor_d=VERDE_CLARO, fundo=VERDE_CLARO)), ("mao-rosa", "mao", dict(fundo=ROSA)),
-                   ("adesivo-verde", "adesivo", dict(cor_d=VERDE))]:
+                   ("princesa-rosa", "princesa", dict(dest=("Parisienne.ttf", None, 215), cor_d=ROSA, fundo=CREME))]:
     ESTILOS[_n] = {**ESTILOS[_b], **_m}
-ORDEM = ["faixa", "revista", "pincelada", "mao", "revista-rosa", "adesivo", "cursiva", "revista-pessego", "pilula", "mao-rosa", "revista-verde", "adesivo-verde"]
+ORDEM = ["faixa", "revista", "seda", "mao", "revista-rosa", "princesa", "cursiva", "revista-pessego", "pilula", "mao-rosa", "revista-verde", "princesa-rosa"]
 
 
 def proximo(usados):
@@ -68,7 +70,7 @@ def _linhas(d, pal, e, fb, fd, maxw):
     esp = d.textlength(" ", font=fb); linhas, atual, larg = [], [], 0
     for t, dest, cola in pal:
         w = d.textlength(t, font=fd if dest else fb); s = 0 if (not atual or cola) else esp
-        if atual and e["modo"] in ("faixa", "pilula", "pincel") and (dest or atual[-1][1]):
+        if atual and e["modo"] in ("faixa", "pilula", "seda") and (dest or atual[-1][1]):
             s += 24
         so = e.get("sozinha") and not cola and atual and (dest or atual[-1][1] or (len(atual) > 1 and atual[-2][1] and atual[-1][0] in ",.!?"))
         if atual and not cola and (larg + s + w > maxw or so):
@@ -86,7 +88,7 @@ def _altura(d, l, e, fb, fd, k):
     """(quanto a linha sobe, quanto desce) a partir da linha de base, contando a marca da palavra."""
     up, dn = 0, 0
     for t, dest, _, _ in l:
-        b = d.textbbox((0, 0), t, font=fd if dest else fb, anchor="ls"); m = {"faixa": 18, "pilula": 20, "pincel": 24, "circulo": 42, "adesivo": 26, "nada": 16}.get(e["modo"], 0) if dest else 0
+        b = d.textbbox((0, 0), t, font=fd if dest else fb, anchor="ls"); m = {"faixa": 18, "pilula": 20, "seda": 24, "brilho": 10, "circulo": 42, "nada": 16}.get(e["modo"], 0) if dest else 0
         up, dn = max(up, -b[1] + m), max(dn, b[3] + m + (30 if dest and e["modo"] == "risco" else 0))
     z = e["base"][2] * k
     return max(up, z * .72), max(dn, z * .2)
@@ -106,12 +108,13 @@ def _escurecer(img, caixa, alvo=105):
     cam = Image.new("RGBA", (W, H), (38, 24, 14, 255)); cam.putalpha(m); img.alpha_composite(cam)
 
 
-def _pincel(w, h, cor, semente):
-    rnd = random.Random(semente); im = Image.new("RGBA", (int(w + 90), int(h + 40)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    n = 16
-    for i in range(n):  # cerdas: faixas horizontais com pontas irregulares
-        y = 20 + h * i / n; d.rounded_rectangle([20 + rnd.randint(-16, 16), y, 70 + w + rnd.randint(-18, 18), y + h / n + 5], 7, fill=cor + (255,))
-    return im.rotate(1.6, expand=True, resample=Image.BICUBIC)
+def _estrela(dd, x, y, r, cor):
+    """Brilho de 4 pontas, fininho."""
+    pts = []
+    for i in range(8):
+        a = math.pi / 4 * i - math.pi / 2; q = r if i % 2 == 0 else r * .2
+        pts.append((x + q * math.cos(a), y + q * math.sin(a)))
+    dd.polygon(pts, fill=cor + (255,))
 
 
 def bloco(img, titulo, destaque, nome, serie=None, linha=None, centro=0.36, maxw=W - 150):
@@ -145,8 +148,11 @@ def bloco(img, titulo, destaque, nome, serie=None, linha=None, centro=0.36, maxw
         dd.rounded_rectangle([bb[0] - 20, bb[1] - 18, bb[2] + 20, bb[3] + 18], 22, fill=e["fundo"] + (245,))
     elif m == "pilula":
         dd.rounded_rectangle([bb[0] - 26, bb[1] - 20, bb[2] + 26, bb[3] + 20], 200, fill=e["fundo"] + (250,))
-    elif m == "pincel":
-        p = _pincel(wd, hd + 34, e["fundo"], len(td)); deco.alpha_composite(p, (max(0, int(cx - p.width / 2)), max(0, int(cy - p.height / 2))))
+    elif m == "seda":  # fita clara de cantos redondos, com um fiozinho por dentro
+        cx0, cy0, cx1, cy1 = bb[0] - 40, bb[1] - 22, bb[2] + 40, bb[3] + 22
+        dd.rounded_rectangle([cx0, cy0, cx1, cy1], 200, fill=e["fundo"] + (250,)); dd.rounded_rectangle([cx0 + 8, cy0 + 8, cx1 - 8, cy1 - 8], 200, outline=(222, 160, 168, 255), width=2)
+    elif m == "brilho":
+        _estrela(dd, bb[2] + 30, bb[1] + 14, 27, e["fundo"]); _estrela(dd, bb[2] + 62, bb[1] + 50, 14, e["fundo"]); _estrela(dd, bb[0] - 28, bb[3] - 26, 18, e["fundo"])
     elif m == "risco":
         pts = [(bb[0] - 6 + (wd + 20) * i / 40, bb[3] + 20 + 7 * math.sin(i / 40 * math.pi * 1.5) - i * .25) for i in range(41)]
         dd.line(pts, fill=e["fundo"] + (255,), width=9, joint="curve")
@@ -163,16 +169,12 @@ def bloco(img, titulo, destaque, nome, serie=None, linha=None, centro=0.36, maxw
         if serie:
             q.text((xs0 if esq or not e.get("sozinha") else (W - q.textlength(ts, font=fs)) / 2, topo - 26), ts, font=fs, fill=cor if s else e["cor"] + (255,), anchor="ls")
         for t, dest, x, by, tw in pos:
-            if dest and m == "adesivo":
+            if s and dest and m == "seda":  # letra escura na fita clara: sem sombra
                 continue
-            q.text((x, by), t, font=fd if dest else fb, fill=cor if s else (e["cor_d"] if dest else e["cor"]) + (255,), anchor="ls")
+            q.text((x, by), t, font=fd if dest else fb, fill=cor if s else (e["cor_d"] if dest else e["cor"]) + (255,), anchor="ls", stroke_width=e.get("traco", 0) if dest else 0, stroke_fill=cor if s else e["cor_d"] + (255,))
         if linha:
             q.text((xs0 if esq else (W - q.textlength(tl, font=fcap)) / 2, base + 58), tl, font=fcap, fill=cor if s else e["cor"] + (255,), anchor="ls")
     C.sombra_texto(img, tudo, raio=9, opac=150)
-    if m == "adesivo":  # palavra com borda branca grossa, levemente torta
-        ad = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ad).text((xd, yd), td, font=fd, fill=e["cor_d"] + (255,), stroke_width=13, stroke_fill=(255, 255, 255, 255), anchor="ls")
-        ad = ad.rotate(3, center=(cx, cy), resample=Image.BICUBIC); sb = Image.new("RGBA", (W, H), (0, 0, 0, 255)); sb.putalpha(ad.getchannel("A").point(lambda v: int(v * .45)).filter(ImageFilter.GaussianBlur(9)))
-        img.alpha_composite(sb, (0, 6)); img.alpha_composite(ad)
 
 
 def capa(foto, serie, titulo, destaque, linha, selo_ia, estilo="faixa"):
@@ -182,5 +184,7 @@ def capa(foto, serie, titulo, destaque, linha, selo_ia, estilo="faixa"):
 
 def slide_final(foto, palavra, estilo="faixa"):
     img = foto.convert("RGBA").filter(ImageFilter.GaussianBlur(10)); img.alpha_composite(Image.new("RGBA", (W, H), (35, 22, 14, 90)))
+    if ESTILOS[estilo]["modo"] == "brilho":  # letra cursiva toda em maiúscula não dá para ler
+        palavra = palavra.capitalize()
     bloco(img, f"comenta {palavra}", palavra, estilo, "quer achados assim?", "e eu te mostro onde achar", centro=0.46); C.rodape(img, False)
     return img.convert("RGB")
