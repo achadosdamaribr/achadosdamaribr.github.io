@@ -96,8 +96,8 @@ TEMAS = [
 ]
 
 
-# Mix de lojas pedido pela Mariana (22/12): 50% Mercado Livre, 30% Magalu, 20% Shopee (ciclo de 10 dias)
-CICLO_LOJAS = ["Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Magalu"]
+# Mix de lojas (Mariana, 22/12): ~70% Mercado Livre, 10% Magalu, 20% Shopee (ciclo de 10 dias)
+CICLO_LOJAS = ["Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Mercado Livre"]
 # As fotos da Magalu não baixam no GitHub (o site bloqueia servidores). Enquanto não houver um jeito permitido,
 # os dias da Magalu usam o Mercado Livre.
 MAGALU_OK = False
