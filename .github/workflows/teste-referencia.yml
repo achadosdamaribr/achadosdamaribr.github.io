@@ -1,0 +1,32 @@
+name: Teste com foto real de ambiente (não publica)
+on:
+  push:
+    paths: ["teste-referencia/disparar.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: carrossel
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pillow
+      - name: Testar
+        working-directory: robo-carrossel
+        env:
+          CATALOGO_CSV: https://docs.google.com/spreadsheets/d/1U6Fum6TjyKa6zz-Vfe4esgTB3ju7x57bepA1067RBAg/export?format=csv
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+        run: python teste_referencia.py
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name robo-carrossel; git config user.email robo-carrossel@users.noreply.github.com
+          git add -A teste-referencia; git commit -m "Teste com foto real" || echo nada
+          git pull --rebase -q && git push
