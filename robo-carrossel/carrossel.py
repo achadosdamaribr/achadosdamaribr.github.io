@@ -148,7 +148,7 @@ def revisar(prod, cena, comodo):
     itens = "\n".join(f'- "{k}": true if {v.format(comodo=comodo)}' for k, v in PERGUNTAS.items())
     pedido = ("You are a strict quality reviewer for a home decor Instagram. Image 1 is the original product photo from the store. "
               f"Image 2 is an AI scene that should show that exact product in a cozy {comodo}. Answer only JSON with these boolean keys "
-              f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect")
+              f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect\n- \"nome_curto\": a short, simple Brazilian Portuguese name for the product in image 1, 2 to 4 words, lowercase, no brand, no model name, no measurements (e.g. \"espelheira com led\", \"porta-shampoo de canto\")")
     try:
         if os.environ.get("GEMINI_KEY"):
             corpo = {"contents": [{"parts": [{"text": pedido}, {"text": "Image 1:"}, {"inline_data": {"mime_type": "image/jpeg", "data": _jpg64(prod)}},
@@ -313,12 +313,12 @@ TEMAS = {
                         (r"\bvaso", "on a wooden sideboard in a cozy living room"),
                         (r"espelho", "on the wall of a cozy entryway above a cane bench"),
                         (r"cesto|cesta", "on the floor of a cozy living room next to a sofa")]),
-    "banheiro": dict(comodo="bathroom", excluir=r"cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe",
+    "banheiro": dict(comodo="bathroom", excluir=r"lavar roupa|maquina de lavar|cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe",
                  proibido="food, kitchen utensils, kitchen paper towels, pots, trays floating, bedroom or living room furniture",
                  serie="Da série:", titulo="deixando o banheiro com cara de spa", destaque="spa",
                  linha="achados da Shopee", palavra="CASA",
                  capa="A cozy small modern bathroom like a spa, light beige tiles, wooden vanity with a round mirror, warm LED light, "
-                      "rolled white towels, plants, candles, the upper half of the frame is a calm softly lit wall",
+                      "rolled white towels, plants, candles, the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art",
                  fundo_capa="bathroom interior", fundo_prod="bathroom interior",
                  itens=[(r"espelh.*banheiro|espelheira|armario.*banheiro", "mounted on the wall of a cozy beige bathroom above a wooden vanity"),
                         (r"saboneteira|dispenser|porta sabonete", "on a light stone bathroom countertop next to a sink with a plant"),
@@ -380,7 +380,10 @@ def main():
                 revisao.append({"id": l[2], "produto": l[3][:80], "tentativa": tent, "aprovada": ok, "motivo": motivo})
                 print("revisão", l[2], tent, ok, motivo, file=sys.stderr)
                 if ok:
-                    slide_produto(img, nome_bonito(l[3]), "esq" if k % 2 else "dir", ia).save(saida / f"{k:02d}-produto.jpg", quality=92)
+                    nome = str(resp.get("nome_curto") or "").strip().lower()
+                    if not (2 <= len(nome.split()) <= 5) or len(nome) > 40:
+                        nome = nome_bonito(l[3])
+                    slide_produto(img, nome, "esq" if k % 2 else "dir", ia).save(saida / f"{k:02d}-produto.jpg", quality=92)
                     info.append({"slide": k, "produto": l[3], "loja": l[1], "id": l[2], "ia": ia, "tentativas": tent})
                     k += 1; ultimo = img; ids_usados.add(l[2]); feito = True; break
                 img.save(rej / f"{l[2]}-t{tent}.jpg", quality=80)
