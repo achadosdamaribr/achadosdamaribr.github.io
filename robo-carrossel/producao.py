@@ -100,13 +100,24 @@ TEMAS = [
 CICLO_LOJAS = ["Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Mercado Livre", "Mercado Livre"]
 # As fotos da Magalu não baixam no GitHub (o site bloqueia servidores). Enquanto não houver um jeito permitido,
 # os dias da Magalu usam o Mercado Livre.
-MAGALU_OK = False
+FOTOS_MAGALU = RAIZ / "magalu-fotos"  # fotos baixadas pelo Chrome da Mariana (magalu-<id>.jpg)
+MAGALU_OK = FOTOS_MAGALU.exists() and any(FOTOS_MAGALU.glob("magalu-*.jpg"))
 NOME_LOJA = {"Mercado Livre": "do Mercado Livre", "Magalu": "da Magalu", "Shopee": "da Shopee"}
 
 
 def eh_loja(l, loja):
     n = C.norm(l[1])
-    return ("magalu" in n or "magazine" in n) if loja == "Magalu" else C.norm(loja) in n
+    if "magalu" in n or "magazine" in n:  # Magalu só com foto guardada
+        return loja == "Magalu" and (FOTOS_MAGALU / f"magalu-{l[2]}.jpg").exists()
+    return C.norm(loja) in n
+
+
+def foto_produto(l):
+    f = FOTOS_MAGALU / f"magalu-{l[2]}.jpg"
+    if f.exists():
+        from PIL import Image
+        return Image.open(f).convert("RGB")
+    return C.baixar_img(l[5])
 
 
 def legenda(titulo, nomes, lojas):
@@ -167,7 +178,7 @@ def main():
         feito = False
         for l in cand[:3]:
             try:
-                prod = C.baixar_img(l[5])
+                prod = foto_produto(l)
             except Exception as e:
                 print("foto falhou", l[2], e, file=sys.stderr); continue
             extra = ""

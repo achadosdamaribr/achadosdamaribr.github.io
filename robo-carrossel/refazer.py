@@ -19,7 +19,7 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     k = [p["id"] for p in it["produtos"]].index(pid)
     l = next(r for r in linhas if len(r) >= 6 and r[2] == pid)
     rx, onde, comodo = next(i for i in t["itens"] if re.search(i[0], C.norm(l[3])))
-    prod = C.baixar_img(l[5]); extra = ""
+    prod = P.foto_produto(l); extra = ""
     for tent in range(1, 4):
         img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo])
         ok, motivo, resp = C.revisar(prod, img, comodo)
