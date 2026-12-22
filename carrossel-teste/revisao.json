@@ -3,6 +3,27 @@
   "id": "65324792",
   "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
   "tentativa": 1,
+  "aprovada": false,
+  "motivo": "produto_diferente | The original product is a mirrored cabinet with doors and a vertical division line, while image 2 shows a single-piece illuminated mirror without doors or the division."
+ },
+ {
+  "id": "65324792",
+  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
+  "tentativa": 2,
+  "aprovada": false,
+  "motivo": "produto_diferente | The original product is a mirrored cabinet with two doors and a wooden frame, but in Image 2 it became a single-piece backlit mirror with rounded corners."
+ },
+ {
+  "id": "65324792",
+  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
+  "tentativa": 3,
+  "aprovada": false,
+  "motivo": "produto_diferente | The product in image 1 is a mirrored cabinet with two doors and a central dividing line, while image 2 shows a single-piece wall mirror without doors or storage."
+ },
+ {
+  "id": "65311691",
+  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras De",
+  "tentativa": 1,
   "aprovada": true,
   "motivo": ""
  },
@@ -11,19 +32,26 @@
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 1,
   "aprovada": false,
-  "motivo": "texto_estranho | Extra text on product"
+  "motivo": "produto_diferente | the text on the mat is missing in image 2"
  },
  {
   "id": "65305082",
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 2,
   "aprovada": false,
-  "motivo": "texto_estranho | Extra text on product"
+  "motivo": "comodo_visto=banheiro | "
  },
  {
   "id": "65305082",
   "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
   "tentativa": 3,
+  "aprovada": false,
+  "motivo": "comodo_visto=banheiro | "
+ },
+ {
+  "id": "65305088",
+  "produto": "Tapete Natal Antiderrapante para Entrada de Casa Porta 34x58cm Várias Estampas",
+  "tentativa": 1,
   "aprovada": true,
   "motivo": ""
  },
@@ -35,8 +63,8 @@
   "motivo": ""
  },
  {
-  "id": "65326427",
-  "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavand",
+  "id": "65324060",
+  "produto": "Organizador Multiuso Dobrável Roupas Edredom Toalhas P 24lts Cinza",
   "tentativa": 1,
   "aprovada": true,
   "motivo": ""
@@ -45,6 +73,13 @@
   "id": "65323988",
   "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
   "tentativa": 1,
+  "aprovada": false,
+  "motivo": "objeto_flutuando | The basket under the sink is floating or awkwardly attached without proper support."
+ },
+ {
+  "id": "65323988",
+  "produto": "Lixeira De Bambu 30x25cm Com Tampa Decorativa Natural",
+  "tentativa": 2,
   "aprovada": true,
   "motivo": ""
  }

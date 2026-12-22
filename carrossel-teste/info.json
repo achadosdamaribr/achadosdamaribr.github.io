@@ -1,19 +1,19 @@
 [
  {
   "slide": 2,
-  "produto": "Espelheira Banheiro 86 Tereza Cristina Arredondada Fabribam Catedral",
-  "loja": "Mercado Livre",
-  "id": "65324792",
+  "produto": "Armário Banheiro Espelheira Com Espelho E Porta Nichos Internos e Prateleiras Decoração Organizadora",
+  "loja": "Shopee",
+  "id": "65311691",
   "ia": true,
   "tentativas": 1
  },
  {
   "slide": 3,
-  "produto": "Tapete de Banheiro Absorvente Antiderrapante Secagem Rápida",
+  "produto": "Tapete Natal Antiderrapante para Entrada de Casa Porta 34x58cm Várias Estampas",
   "loja": "Shopee",
-  "id": "65305082",
+  "id": "65305088",
   "ia": true,
-  "tentativas": 3
+  "tentativas": 1
  },
  {
   "slide": 4,
@@ -25,9 +25,9 @@
  },
  {
   "slide": 5,
-  "produto": "Mini Máquina de Lavar Roupas Panos Toalhas no Balde Portátil Ultrassônica Lavanderia USB Lava Louças Branco com USB",
-  "loja": "Shopee",
-  "id": "65326427",
+  "produto": "Organizador Multiuso Dobrável Roupas Edredom Toalhas P 24lts Cinza",
+  "loja": "Mercado Livre",
+  "id": "65324060",
   "ia": true,
   "tentativas": 1
  },
@@ -37,6 +37,6 @@
   "loja": "Mercado Livre",
   "id": "65323988",
   "ia": true,
-  "tentativas": 1
+  "tentativas": 2
  }
 ]
