@@ -82,15 +82,15 @@ TEMAS = [
         (r"cesto.*roupa|cesto", "in the corner of a calm bedroom", "bedroom")]),
     dict(titulo="eu não sabia que precisava disso até conhecer", destaque="precisava", comodo="kitchen", itens=[
         (r"mop|esfregao", "leaning on the wall of a clean cozy laundry corner", "laundry room"),
-        (r"dispenser|suporte", "on a beige kitchen countertop", "kitchen"),
-        (r"varal", "in a cozy laundry corner with wicker baskets", "laundry room"),
+        (r"^(?!.*(cadeira|poltrona|espelho|colchao|cama|\btv\b|televis|monitor|lombar|bicicleta|cortina)).*(dispenser|suporte)", "on a beige kitchen countertop", "kitchen"),
+        (r"varal(?!.*(luz|led|lampada))", "in a cozy laundry corner with wicker baskets", "laundry room"),
         (r"tomada|lampada inteligente|sensor", "in a cozy living room", SALA),
         (r"mini processador|mixer|triturador", "on a beige kitchen countertop", "kitchen"),
         (r"porta.*talher|organizador.*gaveta", "inside an open kitchen drawer", "kitchen")]),
     dict(titulo="coisas que deixam sua casa mais eficiente sem gastar muito", destaque="eficiente", comodo="laundry room", itens=[
         (r"organizador", "on a wooden shelf in a cozy laundry corner", "laundry room"),
         (r"cesto.*roupa", "next to a white washing machine", "laundry room"),
-        (r"varal", "in a cozy laundry corner", "laundry room"),
+        (r"varal(?!.*(luz|led|lampada))", "in a cozy laundry corner", "laundry room"),
         (r"prateleira", "mounted above a white washing machine with baskets", "laundry room"),
         (r"dispenser.*sabao|porta sabao", "on a shelf above a washing machine", "laundry room"),
         (r"mop|vassoura|rodo", "leaning on the wall of a cozy laundry corner", "laundry room")]),
@@ -111,7 +111,7 @@ MAOS = [
     (r"saboneteira|dispenser.*(sabonete|sabao)", "presses the top of the dispenser"),
     (r"jogo de cama|lencol|travesseiro", "smooths the bedding"),
     (r"cesto|cesta", "holds the rim of the basket, putting it in place"),
-    (r"pote", "holds the front jar from the outside, around its body"),
+    (r"pote", None),  # vidro: a mão atravessa o pote e o revisor não percebe (teste de 22/12)
     (r"mini processador|mixer|triturador", "holds the appliance by its body"),
     (r"mop|esfregao|vassoura|rodo", "holds the handle"),
     (r"caixa organizadora|organizador.*(gaveta|geladeira|cozinha|banheiro)", "holds the outer edge, sliding it into place"),
@@ -203,6 +203,18 @@ def abertura_ok(ab, titulo):
     return not t or sum(w in a for w in t) / len(t) < 0.6
 
 
+def faz_sentido(ab, nomes):
+    """Segunda leitura: a legenda não pode dar a um achado uma função que ele não tem."""
+    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                      headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
+                      json={"contents": [{"parts": [{"text": f"Legenda: \"{ab}\"\nProdutos: {', '.join(nomes)}.\nVerifique com rigor. Qual produto a legenda cita, qual problema ela diz que ele resolve, "
+                            "e esse é mesmo o uso normal desse produto? A frase está em português natural e correto? Responda JSON "
+                            "{\"produto\": texto, \"problema\": texto, \"uso_normal\": true/false, \"portugues_natural\": true/false}"}]}],
+                            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}})
+    j = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+    return j.get("uso_normal") is True and j.get("portugues_natural") is True
+
+
 def legenda(titulo, nomes, lojas):
     loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else ("Magalu" if any("agalu" in x or "agazine" in x for x in lojas) else "internet"))
     lista = "\n".join(f"{i}. {n}" for i, n in enumerate(nomes, 1))
@@ -211,7 +223,7 @@ def legenda(titulo, nomes, lojas):
         pedido = (f"Escreva a abertura de uma legenda de Instagram em português do Brasil. A capa do carrossel já diz: \"{titulo}\". "
                   f"Os achados são: {', '.join(nomes)}. No máximo 2 frases curtas, tom de amiga, 1 ou 2 emojis.\n"
                   "Regras: 1) não repita nem reescreva a frase da capa, acrescente algo novo; "
-                  "2) comece por uma situação concreta do dia a dia que UM desses achados resolve, e cite esse achado; "
+                  "2) comece por uma situação concreta do dia a dia que UM desses achados resolve, e cite esse achado. A situação tem de ser exatamente a função dele (mop limpa, lixeira guarda lixo, organizador separa coisas); "
                   "3) fale só do que qualquer pessoa vê pelo nome do produto: não invente medida, material, resultado, preço nem que você comprou, testou ou usa; "
                   "4) nada de frase pronta: 'não é só X, é Y', 'transforme', 'perfeito', 'incrível', 'segredo', 'sabe aquele', 'separei'; "
                   "5) sem travessão, sem hashtags e sem as palavras link, comenta, comissão ou afiliado. Responda só o texto.")
@@ -221,7 +233,7 @@ def legenda(titulo, nomes, lojas):
                                   headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=60,
                                   json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"temperature": 0.8}})
                 ab = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if abertura_ok(ab, titulo):
+                if abertura_ok(ab, titulo) and faz_sentido(ab, nomes):
                     return f"{ab}\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
                 print("legenda recusada:", ab, file=sys.stderr)
             except Exception as e:

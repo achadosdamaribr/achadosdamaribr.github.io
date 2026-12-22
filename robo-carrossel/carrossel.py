@@ -163,7 +163,7 @@ def revisar(prod, cena, comodo, mao=False):
     itens = "\n".join(f'- "{k}": true if {v.format(comodo=comodo)}' for k, v in perguntas.items())
     pedido = ("You are a strict quality reviewer for a home decor Instagram. Image 1 is the original product photo from the store. "
               f"Image 2 is an AI scene that should show that exact product in a cozy {comodo}. Answer only JSON with these boolean keys "
-              f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect\n- \"nome_curto\": a short, simple Brazilian Portuguese name for the product in image 1, 2 to 4 words, lowercase, no brand, no model name, no measurements (e.g. \"espelheira com led\", \"porta-shampoo de canto\")")
+              f"(true means a DEFECT):\n{itens}\n- \"comodo_visto\": the room you see in image 2 (one word)\n- \"motivo\": short reason in English if any defect\n- \"nome_curto\": a short, simple Brazilian Portuguese name for the product in image 1, 2 to 4 words, lowercase, with correct Portuguese accents, no brand, no model name, no measurements (e.g. \"espelheira com led\", \"porta-shampoo de canto\")")
     try:
         if os.environ.get("GEMINI_KEY"):
             corpo = {"contents": [{"parts": [{"text": pedido}, {"text": "Image 1:"}, {"inline_data": {"mime_type": "image/jpeg", "data": _jpg64(prod)}},
