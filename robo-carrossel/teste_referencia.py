@@ -9,12 +9,13 @@ import carrossel as C, producao as P
 
 SAIDA = C.RAIZ.parent / "teste-referencia"; SAIDA.mkdir(exist_ok=True)
 ROSTO = re.compile(r"\b(face|portrait|girl|boy|child|baby|kid|model|couple|family|man|people|dog|cat|beer|wine|tattoo)\b", re.I)
-# (regex do produto, exclui, buscas no Pixabay, objeto a trocar, com mão?, cômodo, texto do jeito atual)
+# (id do produto, buscas no Pixabay, objeto a trocar, com mão?, cômodo, texto do jeito atual)
 CASOS = [
-    (r"\b(caneca|xicara)\b", r"kit|jogo|suporte|porta|termic|infantil", ["hand holding coffee mug", "hands holding mug"], "mug or cup", True, "kitchen", "on a wooden kitchen table"),
-    (r"\bvela\b.*aromat|aromat.*\bvela\b|difusor", r"eletric|carro|refil|umidificador", ["hand candle home", "candle table cozy"], "candle or small object", True, "living room", "on a wooden side table"),
-    (r"abajur|luminaria de mesa", r"infantil|gamer|jesus|biblia|kit|pilha", ["bedside lamp bedroom", "table lamp nightstand"], "lamp", False, "bedroom", "on a wooden nightstand beside a bed"),
-    (r"\bvaso\b", r"sanitario|kit|autoirrig|plastico|assento", ["vase flowers table interior", "vase shelf interior"], "vase", False, "living room", "on a wooden console table"),
+    ("76846892", ["hand holding bottle", "hand holding thermos", "hand holding coffee cup"], "bottle, cup or thermos", True, "kitchen", "on a wooden kitchen table"),
+    ("68701323", ["hand candle home", "candle table cozy", "aroma diffuser"], "candle, diffuser or small object", False, "living room", "on a wooden side table"),
+    ("68708085", ["bedside lamp bedroom", "table lamp nightstand"], "lamp", False, "bedroom", "on a wooden nightstand beside a bed"),
+    ("76839035", ["plant basket interior", "wicker basket home", "basket living room"], "basket or plant pot", False, "living room", "on the floor beside a sofa"),
+    ("67884683", ["kitchen jars shelf", "glass jar kitchen counter", "kitchen counter wood"], "jar, container or group of jars", False, "kitchen", "on a wooden kitchen counter"),
 ]
 
 
@@ -63,31 +64,41 @@ def editar(prod, ref, objeto, mao, extra=""):
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
                       headers={"Authorization": "Bearer " + os.environ["CF_API_TOKEN"]}, files=files, timeout=240)
     if r.status_code >= 400:
-        print("cloudflare", r.status_code, r.text[:300], file=sys.stderr); sys.exit("COTA" if r.status_code == 429 else 1)
+        print("cloudflare", r.status_code, r.text[:300], file=sys.stderr); raise SystemExit("COTA") if r.status_code == 429 else RuntimeError("barrada")
     j = r.json(); return C.cobrir(Image.open(io.BytesIO(base64.b64decode((j.get("result") or {}).get("image") or j["image"]))).convert("RGB"))
+
+
+def tentar(f, n=3):
+    """O filtro da IA às vezes barra foto normal: tenta de novo com outra semente."""
+    for _ in range(n):
+        try:
+            return f()
+        except Exception as e:
+            print("de novo:", e, file=sys.stderr)
 
 
 def main():
     r = requests.get(os.environ["CATALOGO_CSV"], timeout=60); linhas = [l for l in csv.reader(io.StringIO(r.content.decode("utf-8"))) if len(l) >= 6 and l[2].strip().isdigit()]
     info = []
-    for n, (rx, exc, buscas, objeto, mao, comodo, onde) in enumerate(CASOS):
-        cand = [l for l in linhas if re.search(rx, C.norm(l[3])) and not re.search(exc, C.norm(l[3])) and "agalu" not in l[1]]; random.shuffle(cand)
-        prod = l = None
-        for l in cand[:5]:
-            try:
-                prod = P.foto_produto(l); break
-            except Exception as e:
-                print("foto", e, file=sys.stderr)
-        if prod is None:
-            print("sem produto", rx, file=sys.stderr); continue
+    for n, (pid, buscas, objeto, mao, comodo, onde) in enumerate(CASOS):
+        l = next((x for x in linhas if x[2] == pid), None)
+        try:
+            prod = P.foto_produto(l)
+        except Exception as e:
+            print("sem produto", pid, e, file=sys.stderr); continue
         prod.convert("RGB").save(SAIDA / f"{n}-0produto.jpg"); d = {"caso": n, "produto": l[3], "loja": l[1], "id": l[2]}; info.append(d)
-        a, _ = C.produto_na_cena(l[5], onde, "", set(), prod=prod, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo]); a.save(SAIDA / f"{n}-2atual.jpg", quality=90)
-        d["atual"] = C.revisar(prod, a, comodo)[:2]
+        pa = (f"Place exactly one of the product from image 0 {onde}. Keep the product identical: same shape, colors, materials, proportions and details. The product rests naturally on a real surface, never floating. "
+              "The product is the clear main subject, fully visible, in the lower two thirds of the frame. " + C.ESTILO)
+        a = tentar(lambda: C.cloudflare(pa, prod, random.randint(1, 10**6)))
+        if a:
+            a.save(SAIDA / f"{n}-2atual.jpg", quality=90); d["atual"] = C.revisar(prod, a, comodo)[:2]
         ref = referencia(buscas, objeto, mao, prod)
         if not ref:
             d["ref"] = "nenhuma foto serviu"; continue
         h, foto, obj = ref; C.cobrir(foto).resize((540, 675)).save(SAIDA / f"{n}-1ambiente.jpg"); d["ref"] = h["pageURL"]; d["objeto"] = obj
-        b = editar(prod, foto, obj, mao); b.save(SAIDA / f"{n}-3novo.jpg", quality=90); d["novo"] = C.revisar(prod, b, comodo)[:2]
+        b = tentar(lambda: editar(prod, foto, obj, mao))
+        if b:
+            b.save(SAIDA / f"{n}-3novo.jpg", quality=90); d["novo"] = C.revisar(prod, b, comodo)[:2]
     (SAIDA / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1)); print(json.dumps(info, ensure_ascii=False, indent=1))
 
 
