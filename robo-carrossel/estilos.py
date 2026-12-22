@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Achado Lar – 7 estilos de capa em rodízio (pedido da Mariana, 22/12: as capas estavam todas iguais).
+Cada estilo muda a fonte da frase principal, a fonte e a cor da palavra de destaque, o jeito de destacar e o alinhamento.
+O slide final do mesmo post usa o mesmo estilo. Base: as 18 referências de claude/referencias-legendas-na-foto.md."""
+import math, random, re
+from PIL import Image, ImageDraw, ImageFilter
+import carrossel as C
+
+W, H = C.W, C.H
+BRANCO, CREME, AMARELO = (255, 255, 255), (255, 244, 220), (255, 233, 140)
+CARAMELO, CEREJA, SALVIA, VINHO, ROSA = (201, 122, 58), (163, 25, 46), (104, 124, 82), (110, 18, 36), (250, 205, 212)
+
+# base/dest = (arquivo, peso ou None, tamanho). modo = como a palavra é destacada.
+ESTILOS = {
+    "faixa":     dict(base=("Nunito.ttf", 850, 96), dest=("Nunito.ttf", 850, 96), cor=BRANCO, cor_d=BRANCO, modo="faixa", fundo=CARAMELO,
+                      alinha="centro", serie=("DancingScript.ttf", 600, 70)),
+    "revista":   dict(base=("PlayfairDisplay.ttf", 800, 92), dest=("PlayfairDisplay-Italic.ttf", 800, 150), cor=CREME, cor_d=AMARELO, modo="risco", fundo=AMARELO,
+                      alinha="esq", serie=("Montserrat.ttf", 700, 34), serie_caps=True),
+    "pincelada": dict(base=("LilitaOne.ttf", None, 100), dest=("LilitaOne.ttf", None, 122), cor=BRANCO, cor_d=BRANCO, modo="pincel", fundo=CEREJA,
+                      alinha="centro", caps=True, serie=("Pacifico.ttf", None, 54)),
+    "cursiva":   dict(base=("Montserrat.ttf", 800, 78), dest=("Pacifico.ttf", None, 168), cor=BRANCO, cor_d=AMARELO, modo="nada", fundo=AMARELO,
+                      alinha="centro", sozinha=True, serie=("Montserrat.ttf", 700, 34), serie_caps=True),
+    "pilula":    dict(base=("Bitter.ttf", 850, 92), dest=("Bitter.ttf", 850, 98), cor=CREME, cor_d=BRANCO, modo="pilula", fundo=SALVIA,
+                      alinha="esq", serie=("Pacifico.ttf", None, 54)),
+    "mao":       dict(base=("CaveatBrush.ttf", None, 112), dest=("Poppins-Black.ttf", None, 118), cor=BRANCO, cor_d=BRANCO, modo="circulo", fundo=AMARELO,
+                      alinha="centro", caps_d=True, sozinha=True, serie=("CaveatBrush.ttf", None, 62)),
+    "adesivo":   dict(base=("Poppins-ExtraBold.ttf", None, 84), dest=("Shrikhand.ttf", None, 150), cor=BRANCO, cor_d=CEREJA, modo="adesivo", fundo=BRANCO,
+                      alinha="centro", sozinha=True, serie=("Pacifico.ttf", None, 54)),
+}
+ORDEM = ["faixa", "revista", "pincelada", "cursiva", "pilula", "mao", "adesivo"]
+
+
+def proximo(usados):
+    """Estilo do próximo post: continua a ordem a partir do último usado."""
+    ult = next((e for e in reversed(usados) if e in ORDEM), None)
+    return ORDEM[(ORDEM.index(ult) + 1) % len(ORDEM)] if ult else ORDEM[0]
+
+
+def _f(spec, k=1.0):
+    return C.fonte(spec[0], int(spec[2] * k), spec[1])
+
+
+def _palavras(titulo, destaque, e):
+    """[(texto, é destaque, cola na anterior)]"""
+    m = re.search(re.escape(destaque), titulo, re.I)
+    a, d, b = titulo[:m.start()], titulo[m.start():m.end()], titulo[m.end():]
+    pt = re.match(r"[,.!?:]+", b)  # a vírgula fica junto da palavra marcada
+    if pt:
+        d, b = d + pt.group(), b[pt.end():]
+    if e.get("caps"):
+        a, d, b = a.upper(), d.upper(), b.upper()
+    if e.get("caps_d"):
+        d = d.upper()
+    out = [(p, False, False) for p in a.split()] + [(d, True, False)]
+    cola = bool(b) and not b[0].isspace()
+    for i, p in enumerate(b.split()):
+        out.append((p, False, cola and i == 0))
+    return out
+
+
+def _linhas(d, pal, e, fb, fd, maxw):
+    esp = d.textlength(" ", font=fb); linhas, atual, larg = [], [], 0
+    for t, dest, cola in pal:
+        w = d.textlength(t, font=fd if dest else fb); s = 0 if (not atual or cola) else esp
+        if atual and e["modo"] in ("faixa", "pilula", "pincel") and (dest or atual[-1][1]):
+            s += 24
+        so = e.get("sozinha") and not cola and atual and (dest or atual[-1][1] or (len(atual) > 1 and atual[-2][1] and atual[-1][0] in ",.!?"))
+        if atual and not cola and (larg + s + w > maxw or so):
+            linhas.append(atual); atual, larg, s = [], 0, 0
+        atual.append((t, dest, larg + s, w)); larg += s + w
+    linhas.append(atual)
+    for i in range(1, len(linhas)):  # linha com uma palavrinha só ("a", "de"): puxa a anterior junto
+        if len(linhas[i]) == 1 and len(linhas[i][0][0]) <= 3 and not linhas[i][0][1] and len(linhas[i - 1]) > 2 and not linhas[i - 1][-1][1]:
+            t, _, _, w = linhas[i - 1].pop(); q = linhas[i][0]
+            linhas[i] = [(t, False, 0, w), (q[0], False, w + esp, q[3])]
+    return linhas
+
+
+def _altura(d, l, e, fb, fd, k):
+    """(quanto a linha sobe, quanto desce) a partir da linha de base, contando a marca da palavra."""
+    up, dn = 0, 0
+    for t, dest, _, _ in l:
+        b = d.textbbox((0, 0), t, font=fd if dest else fb, anchor="ls"); m = {"faixa": 18, "pilula": 20, "pincel": 24, "circulo": 42, "adesivo": 26, "nada": 16}.get(e["modo"], 0) if dest else 0
+        up, dn = max(up, -b[1] + m), max(dn, b[3] + m + (30 if dest and e["modo"] == "risco" else 0))
+    z = e["base"][2] * k
+    return max(up, z * .72), max(dn, z * .2)
+
+
+def _escurecer(img, caixa, alvo=105):
+    """Escurece só atrás do texto, e só o quanto a foto precisar, para a letra clara ficar legível."""
+    x0, y0, x1, y1 = [int(v) for v in caixa]
+    reg = img.convert("L").crop((max(0, x0), max(0, y0), min(W, x1), min(H, y1))).resize((40, 40))
+    px = sorted(reg.getdata()); lum = px[int(len(px) * .7)]
+    if lum <= alvo:
+        return
+    a = min(165, int(255 * (1 - alvo / lum) * 1.05))
+    m = Image.new("L", (W // 4, H // 4), 0)
+    ImageDraw.Draw(m).rounded_rectangle([(x0 - 120) // 4, (y0 - 90) // 4, (x1 + 120) // 4, (y1 + 90) // 4], 50, fill=a)
+    m = m.filter(ImageFilter.GaussianBlur(26)).resize((W, H))
+    cam = Image.new("RGBA", (W, H), (38, 24, 14, 255)); cam.putalpha(m); img.alpha_composite(cam)
+
+
+def _pincel(w, h, cor, semente):
+    rnd = random.Random(semente); im = Image.new("RGBA", (int(w + 90), int(h + 40)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    n = 16
+    for i in range(n):  # cerdas: faixas horizontais com pontas irregulares
+        y = 20 + h * i / n; d.rounded_rectangle([20 + rnd.randint(-16, 16), y, 70 + w + rnd.randint(-18, 18), y + h / n + 5], 7, fill=cor + (255,))
+    return im.rotate(1.6, expand=True, resample=Image.BICUBIC)
+
+
+def bloco(img, titulo, destaque, nome, serie=None, linha=None, centro=0.36, maxw=W - 150):
+    """Escreve série + título com destaque + linha final, no estilo pedido."""
+    e = ESTILOS[nome]; d = ImageDraw.Draw(img); pal = _palavras(titulo, destaque, e); k = 1.0
+    while True:  # diminui até caber (no máx. 5 linhas e nenhuma palavra maior que a largura)
+        fb, fd = _f(e["base"], k), _f(e["dest"], k); ls = _linhas(d, pal, e, fb, fd, maxw)
+        larg = [l[-1][2] + l[-1][3] for l in ls]
+        hs = [_altura(d, l, e, fb, fd, k) for l in ls]; gap = e["base"][2] * k * .14
+        alts = [int(u + n + gap) for u, n in hs]
+        if (max(larg) <= maxw and sum(alts) <= 540 and len(ls) <= 5) or k < 0.55:
+            break
+        k -= 0.04
+    esq = e["alinha"] == "esq"; x_esq = 92
+    y0 = int(H * centro) - sum(alts) // 2; y = max(y0, 230 if serie else 120); topo = y
+    fcap = C.fonte("Montserrat.ttf", 32, 700); tl = " ".join((linha or "").upper())
+    while linha and d.textlength(tl, font=fcap) > W - 130:
+        fcap = C.fonte("Montserrat.ttf", fcap.size - 1, 700)
+    base = topo + sum(alts); xs0 = x_esq if esq else (W - max(larg)) / 2
+    _escurecer(img, (min(xs0, (W - d.textlength(tl, font=fcap)) / 2 if linha and not esq else xs0), topo - (90 if serie else 0), xs0 + max(larg), base + (80 if linha else 0)))
+    pos = []
+    for l, w, a, (u, _) in zip(ls, larg, alts, hs):
+        x = x_esq if esq else (W - w) / 2
+        by = y + int(u)  # linha de base
+        pos += [(t, dest, x + dx, by, tw) for t, dest, dx, tw in l]; y += a
+    td, _, xd, yd, wd = next(p for p in pos if p[1])
+    bb = d.textbbox((xd, yd), td, font=fd, anchor="ls"); cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2; hd = bb[3] - bb[1]
+    # marca atrás da palavra
+    deco = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(deco); m = e["modo"]
+    if m == "faixa":
+        dd.rounded_rectangle([bb[0] - 20, bb[1] - 18, bb[2] + 20, bb[3] + 18], 22, fill=e["fundo"] + (245,))
+    elif m == "pilula":
+        dd.rounded_rectangle([bb[0] - 26, bb[1] - 20, bb[2] + 26, bb[3] + 20], 200, fill=e["fundo"] + (250,))
+    elif m == "pincel":
+        p = _pincel(wd, hd + 34, e["fundo"], len(td)); deco.alpha_composite(p, (max(0, int(cx - p.width / 2)), max(0, int(cy - p.height / 2))))
+    elif m == "risco":
+        pts = [(bb[0] - 6 + (wd + 20) * i / 40, bb[3] + 20 + 7 * math.sin(i / 40 * math.pi * 1.5) - i * .25) for i in range(41)]
+        dd.line(pts, fill=e["fundo"] + (255,), width=9, joint="curve")
+    elif m == "circulo":
+        for v in (0, 1):  # dois traços de caneta, meio tortos
+            rx, ry = wd / 2 + 44 + 8 * v, hd / 2 + 34 - 5 * v
+            pts = [(cx + rx * math.cos(t) * (1 + .02 * math.sin(3 * t + v)), cy + ry * math.sin(t) + 5 * v + 4 * math.cos(2 * t)) for t in [2.4 + v * .5 + i / 60 * 6.6 for i in range(61)]]
+            dd.line(pts, fill=e["fundo"] + (255,), width=6, joint="curve")
+    img.alpha_composite(deco)
+    fs = C.fonte(e["serie"][0], e["serie"][2], e["serie"][1]); ts = " ".join(serie.upper().rstrip(":")) if serie and e.get("serie_caps") else serie
+
+    def tudo(q, cor):
+        s = cor[:3] == (0, 0, 0)
+        if serie:
+            q.text((xs0 if esq or not e.get("sozinha") else (W - q.textlength(ts, font=fs)) / 2, topo - 26), ts, font=fs, fill=cor if s else e["cor"] + (255,), anchor="ls")
+        for t, dest, x, by, tw in pos:
+            if dest and m == "adesivo":
+                continue
+            q.text((x, by), t, font=fd if dest else fb, fill=cor if s else (e["cor_d"] if dest else e["cor"]) + (255,), anchor="ls")
+        if linha:
+            q.text((xs0 if esq else (W - q.textlength(tl, font=fcap)) / 2, base + 58), tl, font=fcap, fill=cor if s else e["cor"] + (255,), anchor="ls")
+    C.sombra_texto(img, tudo, raio=9, opac=150)
+    if m == "adesivo":  # palavra com borda branca grossa, levemente torta
+        ad = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ad).text((xd, yd), td, font=fd, fill=e["cor_d"] + (255,), stroke_width=13, stroke_fill=(255, 255, 255, 255), anchor="ls")
+        ad = ad.rotate(3, center=(cx, cy), resample=Image.BICUBIC); sb = Image.new("RGBA", (W, H), (0, 0, 0, 255)); sb.putalpha(ad.getchannel("A").point(lambda v: int(v * .45)).filter(ImageFilter.GaussianBlur(9)))
+        img.alpha_composite(sb, (0, 6)); img.alpha_composite(ad)
+
+
+def capa(foto, serie, titulo, destaque, linha, selo_ia, estilo="faixa"):
+    img = foto.convert("RGBA"); bloco(img, titulo, destaque, estilo, serie, linha); C.rodape(img, selo_ia)
+    return img.convert("RGB")
+
+
+def slide_final(foto, palavra, estilo="faixa"):
+    img = foto.convert("RGBA").filter(ImageFilter.GaussianBlur(10)); img.alpha_composite(Image.new("RGBA", (W, H), (35, 22, 14, 90)))
+    bloco(img, f"comenta {palavra}", palavra, estilo, "quer achados assim?", "e eu te mostro onde achar", centro=0.46); C.rodape(img, False)
+    return img.convert("RGB")

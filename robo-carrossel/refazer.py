@@ -16,11 +16,12 @@ else:
 t["titulo"] = it["tema"]
 saida = P.POSTS / data
 arqs = [u.rsplit("/", 1)[1] for u in it["imagens"]]
-linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
-random.seed()
+linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))
+random.seed(); falhas = []
 for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     k = [p["id"] for p in it["produtos"]].index(pid)
-    l = next(r for r in linhas if len(r) >= 6 and r[2] == pid)
+    q = it["produtos"][k]  # a foto fica guardada no post: o produto pode ter saído do catálogo
+    l = ["", q["loja"], pid, q["nome"], "", q["foto"]] if q.get("foto") else next(r for r in linhas if len(r) >= 6 and r[2] == pid)
     rx, onde, comodo = next(i for i in t["itens"] if re.search(i[0], C.norm(l[3])))
     prod = P.foto_produto(l); extra = ""
     for tent in range(1, 4):
@@ -35,10 +36,10 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
             break
         extra = " ".join(C.CORRECAO.get(d.split("=")[0], "") for d in motivo.split(" | ")[0].split(", "))
     else:
-        print("não consegui refazer", pid, file=sys.stderr); sys.exit(1)
+        print("não consegui refazer", pid, file=sys.stderr); falhas.append(pid)  # fica o slide antigo; segue para a capa
 if os.environ.get("REFAZER_CAPA"):
     n = len(it["produtos"])
     linha = it.get("linha") or P.linha_da_capa(t["titulo"], n, it.get("loja"))
     fc = C.cloudflare(P.CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
-    C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
-print("ok")
+    P.E.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True, it.get("estilo") or "faixa").save(saida / arqs[0], quality=92)
+print("ok" if not falhas else "não refeitos (ficou o slide antigo): " + ", ".join(falhas))

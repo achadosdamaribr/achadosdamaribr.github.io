@@ -18,31 +18,37 @@
    {
     "id": "65324006",
     "loja": "Mercado Livre",
-    "nome": "Sapateira Organizador 24 Bolsos Preto Atrás Da Porta Preto"
+    "nome": "Sapateira Organizador 24 Bolsos Preto Atrás Da Porta Preto",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_725161-MLB120931811615_112026-F.jpg"
    },
    {
     "id": "65324081",
     "loja": "Mercado Livre",
-    "nome": "50 Cabides Adulto Metal Emborrachado Resistente Com Cava Branco"
+    "nome": "50 Cabides Adulto Metal Emborrachado Resistente Com Cava Branco",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_674947-MLB120017966543_102026-F.jpg"
    },
    {
     "id": "65305049",
     "loja": "Shopee",
-    "nome": "Lencol Queen 400 Fios Micropercal Cama Casal Solteiro Tecido Super Macio"
+    "nome": "Lencol Queen 400 Fios Micropercal Cama Casal Solteiro Tecido Super Macio",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-7r98o-m7s2u8qjaf841d"
    },
    {
     "id": "65324099",
     "loja": "Mercado Livre",
-    "nome": "Sapateira Porta Hall De Entrada 3 Prateleiras 6 Pares Sapato Madeira Pinus"
+    "nome": "Sapateira Porta Hall De Entrada 3 Prateleiras 6 Pares Sapato Madeira Pinus",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_775516-MLB120903849105_112026-F.jpg"
    },
    {
     "id": "65323994",
     "loja": "Mercado Livre",
-    "nome": "Carrinho Organizador 3 Prateleiras Multiuso Cesto Auxiliar Com Roda E Alça Irsina"
+    "nome": "Carrinho Organizador 3 Prateleiras Multiuso Cesto Auxiliar Com Roda E Alça Irsina",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_734144-MLA99450921904_112025-F.jpg"
    }
   ],
   "tema_id": 5,
   "destaque": "paz",
-  "linha": "5 achados da internet"
+  "linha": "5 achados da internet",
+  "estilo": "faixa"
  }
 ]

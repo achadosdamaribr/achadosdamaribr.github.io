@@ -6,6 +6,7 @@ import csv, datetime as dt, io, json, os, random, re, sys
 from pathlib import Path
 import requests
 import carrossel as C
+import estilos as E
 
 RAIZ = Path(__file__).resolve().parent.parent
 POSTS = RAIZ / "posts"; POSTS.mkdir(exist_ok=True)
@@ -216,7 +217,8 @@ def main():
     t = dict(TEMAS[i_tema])
     loja = os.environ.get("LOJA") or CICLO_LOJAS[data.toordinal() % len(CICLO_LOJAS)]
     random.seed(data.toordinal())
-    linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
+    linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))
+    linhas = [l for l in linhas if len(l) > 2 and l[2].strip().isdigit()]  # sem cabeçalho (a planilha pode vir sem ele)
     def tem(lj, i):  # quantos tipos de item do tema i têm produto dessa loja
         return sum(any(len(l) >= 6 and eh_loja(l, lj) and re.search(rx, C.norm(l[3])) and not re.search(EXCL[cm], C.norm(l[3]))
                        and l[2] not in ids_usados and l[5].startswith("http") for l in linhas) for rx, _, cm in TEMAS[i]["itens"])
@@ -287,14 +289,15 @@ def main():
         img.convert("RGB").save(cenas / f"{l[2]}.jpg", quality=92)
     fc = C.cloudflare(CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     arqs = ["01-capa.jpg"]
-    C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
+    estilo = E.proximo([f.get("estilo") for f in fila])  # nunca repete o estilo da capa anterior
+    E.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True, estilo).save(saida / arqs[0], quality=92)
     for k, (img, nome, l) in enumerate(prontos, 2):
         a = f"{k:02d}-produto.jpg"; C.slide_produto(img, nome, "esq" if k % 2 else "dir", True).save(saida / a, quality=92); arqs.append(a)
-    a = f"{len(prontos) + 2:02d}-final.jpg"; C.slide_final(prontos[-1][0], "CASA").save(saida / a, quality=92); arqs.append(a)
+    a = f"{len(prontos) + 2:02d}-final.jpg"; E.slide_final(prontos[-1][0], "CASA", estilo).save(saida / a, quality=92); arqs.append(a)
     texto = legenda(t["titulo"], [p[1] for p in prontos], lojas)
     item = {"data": data.strftime("%d/%m/%Y"), "hora": HORA, "redes": "FB+IG",
-            "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"], "tema_id": i_tema, "destaque": t["destaque"], "linha": linha,
-            "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3]} for p in prontos]}
+            "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"], "tema_id": i_tema, "destaque": t["destaque"], "linha": linha, "estilo": estilo,
+            "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3], "foto": p[2][5]} for p in prontos]}
     fila.append(item)
     fila_p.write_text(json.dumps(fila, ensure_ascii=False, indent=1))
     usados_p.write_text(json.dumps(sorted(ids_usados)))
