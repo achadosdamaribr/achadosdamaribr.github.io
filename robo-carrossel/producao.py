@@ -75,7 +75,7 @@ TEMAS = [
     dict(titulo="pequenas mudanças que trazem paz pra sua casa", destaque="paz", comodo="bedroom", itens=[
         (r"organizador|caixa organizadora", "on a wooden shelf in a calm tidy bedroom", "bedroom"),
         (r"abajur|luminaria", "on a wooden nightstand beside a bed with linen bedding", "bedroom"),
-        (r"cabide", "in an open wooden wardrobe in a calm bedroom", "bedroom"),
+        (r"cabide", "several of these hangers hanging neatly in a row, evenly spaced and untangled, on the rail of an open wooden wardrobe in a calm bedroom", "bedroom"),
         (r"jogo de cama|lencol|travesseiro", "on a neatly made bed in a calm bedroom", "bedroom"),
         (r"sapateira", "in a calm tidy entryway", SALA),
         (r"cesto.*roupa|cesto", "in the corner of a calm bedroom", "bedroom")]),

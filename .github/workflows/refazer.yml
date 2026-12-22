@@ -1,0 +1,44 @@
+name: Refazer partes de um post
+on:
+  workflow_dispatch:
+    inputs:
+      data: {description: "Data AAAA-MM-DD", required: true}
+      ids: {description: "IDs dos produtos (vírgula)", required: false}
+      capa: {description: "Refazer capa? (1 = sim)", required: false}
+permissions:
+  contents: write
+concurrency: carrossel
+jobs:
+  refazer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Instalar
+        run: |
+          pip install -q requests pillow
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/google/fonts.git /tmp/gf
+          git -C /tmp/gf sparse-checkout set ofl/nunito ofl/dancingscript ofl/josefinsans ofl/playfairdisplay
+          mkdir -p robo-carrossel/fontes
+          cp "/tmp/gf/ofl/nunito/Nunito[wght].ttf" robo-carrossel/fontes/Nunito.ttf
+          cp "/tmp/gf/ofl/dancingscript/DancingScript[wght].ttf" robo-carrossel/fontes/DancingScript.ttf
+          cp "/tmp/gf/ofl/josefinsans/JosefinSans[wght].ttf" robo-carrossel/fontes/JosefinSans.ttf
+          cp "/tmp/gf/ofl/playfairdisplay/PlayfairDisplay-Italic[wght].ttf" robo-carrossel/fontes/PlayfairDisplay-Italic.ttf
+      - name: Refazer
+        working-directory: robo-carrossel
+        env:
+          CATALOGO_CSV: https://docs.google.com/spreadsheets/d/1U6Fum6TjyKa6zz-Vfe4esgTB3ju7x57bepA1067RBAg/export?format=csv
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          DATA: ${{ github.event.inputs.data }}
+          REFAZER_IDS: ${{ github.event.inputs.ids }}
+          REFAZER_CAPA: ${{ github.event.inputs.capa }}
+        run: python refazer.py
+      - name: Guardar
+        run: |
+          git config user.name robo-carrossel; git config user.email robo-carrossel@users.noreply.github.com
+          git add -A posts; git commit -m "Post refeito" || echo nada
+          git pull --rebase -q && git push

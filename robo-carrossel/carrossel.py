@@ -243,8 +243,8 @@ def capa(foto, serie, titulo, destaque, linha_final, selo_ia):
             pre = ln.lower().index(destaque.lower())
             xs = x + largura(d, ln[:pre], ft); xe = xs + largura(d, ln[pre:pre + len(destaque)], ft)
             yy = y0 + i * alt
-            md.rounded_rectangle([xs - 22, yy + 18, xe + 22, yy + alt - 4], 40, fill=CARAMELO + (175,))
-    img.alpha_composite(mancha.filter(ImageFilter.GaussianBlur(16)))
+            md.rounded_rectangle([xs - 18, yy + 14, xe + 18, yy + alt + 2], 22, fill=CARAMELO + (245,))
+    img.alpha_composite(mancha.filter(ImageFilter.GaussianBlur(1.5)))
     fc = CURSIVA(70)
 
     def tudo(dd, cor):
