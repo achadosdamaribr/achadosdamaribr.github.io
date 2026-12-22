@@ -9,7 +9,8 @@ data = os.environ["DATA"]  # AAAA-MM-DD
 fila = json.loads((P.POSTS / "fila.json").read_text())
 br = "/".join(reversed(data.split("-")))
 it = next(f for f in fila if f["data"] == br)
-t = next(x for x in P.TEMAS if x["titulo"] == it["tema"])
+t = dict(next(x for x in P.TEMAS if x["titulo"].replace("da Shopee", "") == re.sub(r"do Mercado Livre|da Magalu|da Shopee", "", it["tema"])))
+t["titulo"] = it["tema"]
 saida = P.POSTS / data
 arqs = [u.rsplit("/", 1)[1] for u in it["imagens"]]
 linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
@@ -33,8 +34,7 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
         print("não consegui refazer", pid, file=sys.stderr); sys.exit(1)
 if os.environ.get("REFAZER_CAPA"):
     loja = it["legenda"]  # linha final igual à da capa original
-    lojas = {p["loja"] for p in it["produtos"]}
-    linha = "achados da Shopee" if lojas == {"Shopee"} else ("achados do Mercado Livre" if lojas == {"Mercado Livre"} else "achados da internet")
+    linha = "achados " + P.NOME_LOJA.get(it.get("loja"), "da internet") if it.get("loja") else "achados da internet"
     fc = C.cloudflare(P.CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
 print("ok")

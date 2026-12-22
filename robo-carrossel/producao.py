@@ -96,12 +96,25 @@ TEMAS = [
 ]
 
 
+# Mix de lojas pedido pela Mariana (22/12): 50% Mercado Livre, 30% Magalu, 20% Shopee (ciclo de 10 dias)
+CICLO_LOJAS = ["Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Magalu", "Mercado Livre", "Shopee", "Mercado Livre", "Magalu"]
+# As fotos da Magalu não baixam no GitHub (o site bloqueia servidores). Enquanto não houver um jeito permitido,
+# os dias da Magalu usam o Mercado Livre.
+MAGALU_OK = False
+NOME_LOJA = {"Mercado Livre": "do Mercado Livre", "Magalu": "da Magalu", "Shopee": "da Shopee"}
+
+
+def eh_loja(l, loja):
+    n = C.norm(l[1])
+    return ("magalu" in n or "magazine" in n) if loja == "Magalu" else C.norm(loja) in n
+
+
 def legenda(titulo, nomes, lojas):
-    loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else "internet")
+    loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else ("Magalu" if any("agalu" in x or "agazine" in x for x in lojas) else "internet"))
     lista = "\n".join(f"{i}. {n}" for i, n in enumerate(nomes, 1))
     fixo = ("💌 Comenta CASA que eu te mando os links no direct\n"
             "🔗 Link do grupo na bio. Compra, entrega e troca são com a loja.")
-    tags = "#achadolar #achadinhos #casaaconchegante #decoracao #achadosdashopee"
+    tags = "#achadolar #achadinhos #casaaconchegante #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
     if os.environ.get("GEMINI_KEY"):
         pedido = (f"Escreva a abertura de uma legenda de Instagram em português do Brasil para um carrossel chamado \"{titulo}\" "
                   f"com estes achados para casa: {', '.join(nomes)}. No máximo 2 frases curtas, tom de amiga, 1 ou 2 emojis, "
@@ -115,7 +128,7 @@ def legenda(titulo, nomes, lojas):
                 return f"{ab}\n\n{lista}\n\n{fixo}\n\n{tags}"
         except Exception as e:
             print("legenda sem Gemini:", e, file=sys.stderr)
-    return f"{titulo[0].upper() + titulo[1:]} ✨ achados da {loja} que eu salvei pra você.\n\n{lista}\n\n{fixo}\n\n{tags}"
+    return f"{titulo[0].upper() + titulo[1:]} ✨ achados {NOME_LOJA.get(loja, 'da internet')} que eu salvei pra você.\n\n{lista}\n\n{fixo}\n\n{tags}"
 
 
 def main():
@@ -127,9 +140,19 @@ def main():
         print("já existe post para", data); return
     usados_p = POSTS / "usados.json"
     ids_usados = set(json.loads(usados_p.read_text())) if usados_p.exists() else set()
-    t = TEMAS[(data.toordinal() + int(os.environ.get("DESLOCA", "0"))) % len(TEMAS)]
+    t = dict(TEMAS[(data.toordinal() + int(os.environ.get("DESLOCA", "0"))) % len(TEMAS)])
+    loja = os.environ.get("LOJA") or CICLO_LOJAS[data.toordinal() % len(CICLO_LOJAS)]
     random.seed(data.toordinal())
     linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))[1:]
+    def tem(lj):  # quantos itens do tema têm produto dessa loja
+        return sum(any(len(l) >= 6 and eh_loja(l, lj) and re.search(rx, C.norm(l[3])) and not re.search(EXCL[cm], C.norm(l[3]))
+                       and l[2] not in ids_usados and l[5].startswith("http") for l in linhas) for rx, _, cm in t["itens"])
+    ordem = [loja] + [x for x in ["Mercado Livre", "Magalu", "Shopee"] if x != loja]
+    if not MAGALU_OK:
+        ordem = [x for x in ordem if x != "Magalu"]
+    loja = next((x for x in ordem if tem(x) >= MIN_PRODUTOS + 1), loja)
+    print("loja do dia:", loja, file=sys.stderr)
+    t["titulo"] = t["titulo"].replace("da Shopee", NOME_LOJA[loja])
     saida = POSTS / data.isoformat(); saida.mkdir(exist_ok=True)
     for v in saida.glob("*.jpg"):
         v.unlink()
@@ -137,7 +160,7 @@ def main():
     for rx, onde, comodo in t["itens"]:
         if len(prontos) >= MAX_PRODUTOS:
             break
-        cand = [l for l in linhas if len(l) >= 6 and "magalu" not in C.norm(l[1]) and "magazine" not in C.norm(l[1])
+        cand = [l for l in linhas if len(l) >= 6 and eh_loja(l, loja)
                 and re.search(rx, C.norm(l[3])) and not re.search(EXCL[comodo], C.norm(l[3]))
                 and l[2] not in ids_usados and l[5].startswith("http")]
         random.shuffle(cand)
@@ -178,7 +201,7 @@ def main():
             v.unlink()
         return
     lojas = {p[2][1] for p in prontos}
-    linha = "achados da Shopee" if lojas == {"Shopee"} else ("achados do Mercado Livre" if lojas == {"Mercado Livre"} else "achados da internet")
+    linha = "achados " + NOME_LOJA[loja]
     fc = C.cloudflare(CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     arqs = ["01-capa.jpg"]
     C.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True).save(saida / arqs[0], quality=92)
@@ -187,7 +210,7 @@ def main():
     a = f"{len(prontos) + 2:02d}-final.jpg"; C.slide_final(prontos[-1][0], "CASA").save(saida / a, quality=92); arqs.append(a)
     texto = legenda(t["titulo"], [p[1] for p in prontos], lojas)
     item = {"data": data.strftime("%d/%m/%Y"), "hora": HORA, "redes": "FB+IG",
-            "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"],
+            "loja": loja, "imagens": [f"{BASE_URL}/{data.isoformat()}/{a}" for a in arqs], "legenda": texto, "tema": t["titulo"],
             "produtos": [{"id": p[2][2], "loja": p[2][1], "nome": p[2][3]} for p in prontos]}
     fila.append(item)
     fila_p.write_text(json.dumps(fila, ensure_ascii=False, indent=1))
