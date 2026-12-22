@@ -1,6 +1,6 @@
 /**
  * Achado Lar – resultados de cada post (arquivo "metricas.gs" no projeto do publicador, 22/12/2026).
- * Usa cfg_, graph_, log_ e ss_ do Código.gs. Todo dia de manhã atualiza a aba "Resultados" com os posts e Reels
+ * Usa cfg_, graph_, log_ e ss_ do Código.gs e URL_NOVOS do novos.gs. Todo dia de manhã atualiza a aba "Resultados" com os posts e Reels
  * do Instagram dos últimos 30 dias. Cada post é uma linha; a linha para de mudar depois de 30 dias.
  * Alcance, visualizações, salvamentos e envios precisam da permissão instagram_manage_insights no token.
  * Sem ela, essas colunas ficam vazias (vazio = ainda não medido, não é zero).
@@ -18,10 +18,9 @@ function atualizarMetricas() {
     sh.getRange(1, 1, 1, CAB_RESULT.length).setValues([CAB_RESULT]).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
-  const temas = {};
-  ss_().getSheetByName('Fila').getDataRange().getDisplayValues().slice(1).forEach(l => {
-    if (l[7]) temas[String(l[7]).trim()] = String(l[8] || '').replace('estilo novo: ', '');
-  });
+  // Gancho de cada post do estilo novo: vem do fila.json do GitHub (compara o começo da legenda).
+  const chave = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80), temas = {};
+  try { JSON.parse(UrlFetchApp.fetch(URL_NOVOS + '?t=' + Date.now()).getContentText()).forEach(x => { temas[chave(x.legenda)] = x.tema; }); } catch (e) {}
   const linhas = {};
   if (sh.getLastRow() > 1) {
     sh.getRange(2, CAB_RESULT.length, sh.getLastRow() - 1, 1).getDisplayValues().forEach((v, i) => { linhas[v[0]] = i + 2; });
@@ -51,7 +50,7 @@ function atualizarMetricas() {
     const num = x => (x === undefined || x === null ? '' : x);
     const linha = ["'" + Utilities.formatDate(d, fuso, 'dd/MM/yyyy'), "'" + Utilities.formatDate(d, fuso, 'HH:mm'),
       m.media_product_type === 'REELS' ? 'Reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrossel' : 'Foto',
-      temas[m.id] || leg.split('\n')[0].slice(0, 80), loja, Math.floor((Date.now() - d.getTime()) / 86400000),
+      temas[chave(leg)] || leg.split('\n')[0].slice(0, 80), loja, Math.floor((Date.now() - d.getTime()) / 86400000),
       num(v.views), num(v.reach), num(m.like_count), num(v.saved), num(v.shares), num(m.comments_count), casa, taxa, m.permalink, "'" + m.id];
     const r = linhas[m.id] || sh.getLastRow() + 1;
     sh.getRange(r, 1, 1, linha.length).setValues([linha]);
