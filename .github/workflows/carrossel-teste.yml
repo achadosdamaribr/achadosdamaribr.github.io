@@ -1,7 +1,7 @@
 name: Carrossel estilo novo (teste)
 on:
   push:
-    paths: ["robo-carrossel/**"]
+    paths: ["robo-carrossel/disparar.txt"]
   workflow_dispatch:
 permissions:
   contents: write

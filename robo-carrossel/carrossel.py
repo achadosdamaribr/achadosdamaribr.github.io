@@ -179,7 +179,9 @@ def revisar(prod, cena, comodo):
         return False, f"revisor falhou: {e}", {}
     defeitos = [k for k in PERGUNTAS if resp.get(k) is not False]
     visto = norm(str(resp.get("comodo_visto", "")))
-    if comodo.split()[0] not in visto and visto not in comodo:
+    SIN = {"bathroom": "bathroom banheiro lavabo", "living room": "living sala estar", "kitchen": "kitchen cozinha",
+           "bedroom": "bedroom quarto", "laundry": "laundry lavanderia area"}
+    if visto and not any(w in visto for w in SIN.get(comodo, comodo).split()):
         defeitos.append(f"comodo_visto={visto}")
     return not defeitos, ", ".join(defeitos) + (" | " + str(resp.get("motivo", "")) if defeitos else ""), resp
 
@@ -313,7 +315,7 @@ TEMAS = {
                         (r"\bvaso", "on a wooden sideboard in a cozy living room"),
                         (r"espelho", "on the wall of a cozy entryway above a cane bench"),
                         (r"cesto|cesta", "on the floor of a cozy living room next to a sofa")]),
-    "banheiro": dict(comodo="bathroom", excluir=r"lavar roupa|maquina de lavar|cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe",
+    "banheiro": dict(comodo="bathroom", excluir=r"natal|entrada|porta de entrada|lavar roupa|maquina de lavar|cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe",
                  proibido="food, kitchen utensils, kitchen paper towels, pots, trays floating, bedroom or living room furniture",
                  serie="Da série:", titulo="deixando o banheiro com cara de spa", destaque="spa",
                  linha="achados da Shopee", palavra="CASA",
