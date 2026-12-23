@@ -9,14 +9,14 @@ concurrency: carrossel
 jobs:
   teste:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Instalar
         run: |
-          pip install -q requests pillow
+          pip install -q requests pillow playwright opencv-python-headless "rembg[cpu]"
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/google/fonts.git /tmp/gf
           git -C /tmp/gf sparse-checkout set ofl/nunito ofl/dancingscript ofl/josefinsans ofl/playfairdisplay
           mkdir -p robo-carrossel/fontes
@@ -32,7 +32,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
-        run: python ensaio.py
+        run: python ${{ github.event.inputs.script || 'serie.py' }}
       - name: Guardar
         if: always()
         run: |
