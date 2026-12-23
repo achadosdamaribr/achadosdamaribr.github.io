@@ -237,7 +237,7 @@ def main():
     fila = json.loads(fila_p.read_text()) if fila_p.exists() else []
     if any(f["data"] == data.strftime("%d/%m/%Y") for f in fila):
         print("já existe post para", data); return
-    if data >= SERIE_DESDE and data.weekday() in SERIE_DIAS:  # terça e sábado: "achado nos detalhes"
+    if data >= SERIE_DESDE and data.weekday() in SERIE_DIAS and any(f.get("serie") == "detalhes" for f in fila):  # terça e sábado; só depois do ok da Mariana no post de estreia
         import serie
         try:
             if serie.do_dia(data, fila, fila_p):
