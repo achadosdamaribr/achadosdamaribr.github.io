@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Série "achado nos detalhes": carrossel de UM produto, com a capa anotada, e a versão para story.
-Por enquanto só EXEMPLOS (não publica): python serie.py  →  teste-referencia/serie/<id>/"""
+producao.py chama do_dia() às terças e sábados. No máximo TETO imagens por post (a cota grátis conta as últimas 24 h)."""
 import csv, io, json, os, random, re, sys
 from pathlib import Path
 import requests
@@ -21,11 +21,14 @@ ITENS = [
 ]
 NAO = re.compile(r"kit \d{2}|\d{2} (pecas|potes)|teto|parede|pendente|capa|forro|poste|tapete|bebe|carro|solar|ergonom|enchimento|encosto")
 gastas = [0]
+TETO = int(os.environ.get("TETO", "16"))
 
 
 def gerar(prompt, prod, ok, n=3):
     extra = ""
     for t in range(n):
+        if gastas[0] >= TETO:
+            print("  teto de imagens"); break
         gastas[0] += 1
         try:
             im = C.cloudflare(prompt + " " + extra, prod, random.randint(1, 10**6))
@@ -40,7 +43,8 @@ def gerar(prompt, prod, ok, n=3):
     return None, None
 
 
-def montar(l, item, pasta):
+def montar(l, item):
+    """Devolve {capa, slides, story, cena, nome} ou None."""
     rx, comodo, onde, acao = item; prod = P.foto_produto(l); nome = l[3]; sem = int(l[2]) % 9973
     igual = ("Keep the product identical to image 0: same shape, colors, materials, number of parts, proportions and details, at real-life size. ")
     est = C.ESTILO.replace(", no people", "")
@@ -69,7 +73,7 @@ def montar(l, item, pasta):
           + C.MAO.format(acao=acao) + f"Do not include {P.PROIB[comodo]}. " + est)
     c1, _ = gerar(p1, prod, ok1, 4)
     if c1 is None:
-        return False
+        return None
     resp = {}
     def ok2(im):
         r = bom(im, False)
@@ -90,34 +94,62 @@ def montar(l, item, pasta):
         dados["det"] = a; return True
     gerar(f"Photograph of exactly one of the product from image 0 {onde}, seen from a different three-quarter angle, slightly from above, so its details are easy to see. {igual}The whole product is visible, centered, taking about 60% of the frame, "
           f"with empty space around it and a very simple softly blurred cozy {comodo} background. Do not include {P.PROIB[comodo]}. " + C.ESTILO, prod, ok3)
-    pasta.mkdir(parents=True, exist_ok=True)
-    nc = str(resp.get("nome_curto") or C.nome_bonito(nome)).lower(); sl = [dados["capa"]]
-    if c2 is not None:
-        sl.append(C.slide_produto(c2, nc, "esq", True))
-    if dados.get("det"):
-        sl.append(dados["det"])
-    sl.append(D.final(c2 or c1, sem))
-    for i, im in enumerate(sl, 1):
-        im.save(pasta / f"{i:02d}.jpg", quality=92)
-    if dados["story"]:
-        dados["story"].save(pasta / "story.jpg", quality=92)
-    c1.save(pasta / "cena.jpg", quality=92)
-    print("PRONTO", l[2], nome[:60], len(sl), "slides", "story" if dados["story"] else "sem story"); return True
+    nc = str(resp.get("nome_curto") or "").strip().lower()
+    if not 2 <= len(nc.split()) <= 5:
+        nc = C.nome_bonito(nome)
+    sl = [dados["capa"]] + ([C.slide_produto(c2, nc, "esq", True)] if c2 is not None else []) + ([dados["det"]] if dados.get("det") else [])
+    if len(sl) < 2:
+        return None  # só a capa é pouco para um carrossel
+    return {"slides": sl + [D.final(c2 or c1, sem)], "story": dados["story"], "cena": c1, "nome": nc, "t": dados["t"]}
 
 
-if __name__ == "__main__":
-    S = Path(__file__).resolve().parent.parent / "teste-referencia" / "serie"
+def legenda(nome, t, loja):
+    """Curta e sem promessa: só o que está escrito na arte."""
+    n = [x for x, _ in t["notas"]]
+    tags = "#achadolar #achadinhos #casaaconchegante #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
+    return f"{t['frase'][0].upper() + t['frase'][1:].rstrip('!')} 🤎\n\nOlha de pertinho: {nome}\n" + "\n".join("✨ " + x for x in n) + f"\n\nQual detalhe você mais gostou?\n\n{P.CHAMADA}\n\n{tags}"
+
+
+def do_dia(data, fila, fila_p):
+    """Gera o post da série e acrescenta em fila.json. False = não deu, sai a lista normal."""
     L = [l for l in csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))) if len(l) > 5 and l[2].strip().isdigit()]
-    usados = set(json.loads((P.POSTS / "usados.json").read_text())); random.seed(int(os.environ.get("SEMENTE", "7")))
-    itens = ITENS[:]; random.shuffle(itens); feitos = 0; quero = int(os.environ.get("QUANTOS", "3")); teto = int(os.environ.get("TETO", "24"))
+    up = P.POSTS / "usados.json"; usados = set(json.loads(up.read_text())) if up.exists() else set()
+    random.seed(data.toordinal()); antes = [f.get("tipo") for f in fila if f.get("serie") == "detalhes"][-5:]
+    loja1 = P.CICLO_LOJAS[data.toordinal() % len(P.CICLO_LOJAS)]; itens = [i for i in ITENS if i[0] not in antes]; random.shuffle(itens); tent = 0
     for it in itens:
-        cs = [l for l in L if (P.eh_loja(l, "Mercado Livre") or P.eh_loja(l, "Shopee")) and re.search(it[0], C.norm(l[3])) and not NAO.search(C.norm(l[3])) and l[2] not in usados and l[5].startswith("http")]
-        print("ITEM", it[0][:30], len(cs), [c[3][:35] for c in cs[:4]])
-        if feitos >= quero or gastas[0] >= teto or not cs:
+        cs = [l for l in L if re.search(it[0], C.norm(l[3])) and not NAO.search(C.norm(l[3])) and l[2] not in usados and l[5].startswith("http")]
+        cs = [l for l in cs if P.eh_loja(l, loja1)] or [l for l in cs if P.eh_loja(l, "Mercado Livre") or P.eh_loja(l, "Shopee")]
+        if not cs:
             continue
-        l = random.choice(cs); print("PRODUTO", l[2], l[3][:80])
+        l = random.choice(cs); tent += 1; print("PRODUTO", l[2], l[1], l[3][:80])
         try:
-            feitos += montar(l, it, S / l[2])
+            r = montar(l, it)
         except Exception as e:
-            print("falhou", e)
-    print("imagens gastas", gastas[0])
+            print("falhou", e); r = None
+        if r:
+            break
+        if tent >= 3 or gastas[0] >= TETO:
+            return False
+    else:
+        return False
+    s = P.POSTS / data.isoformat(); s.mkdir(parents=True, exist_ok=True); (s / "cenas").mkdir(exist_ok=True); arqs = []
+    for i, im in enumerate(r["slides"], 1):
+        a = f"{i:02d}-{'capa' if i == 1 else 'final' if i == len(r['slides']) else 'detalhe'}.jpg"; im.save(s / a, quality=92); arqs.append(a)
+    r["cena"].save(s / "cenas" / f"{l[2]}.jpg", quality=92); url = f"{P.BASE_URL}/{data.isoformat()}/"
+    loja = next((x for x in P.NOME_LOJA if P.eh_loja(l, x)), l[1])
+    item = {"data": data.strftime("%d/%m/%Y"), "hora": P.HORA, "redes": "FB+IG", "loja": loja, "serie": "detalhes", "tipo": it[0], "imagens": [url + a for a in arqs],
+            "legenda": legenda(r["nome"], r["t"], loja), "tema": "achado nos detalhes: " + r["t"]["frase"], "produtos": [{"id": l[2], "loja": l[1], "nome": l[3], "foto": l[5], "mao": True}]}
+    if r["story"]:
+        r["story"].save(s / "story.jpg", quality=92); item["story"] = {"hora": "13:30", "imagem": url + "story.jpg"}
+    if os.environ.get("AGUARDAR"):
+        item["aguardar"] = True  # só entra na fila do publicador depois do ok da Mariana
+    fila.append(item); fila_p.write_text(json.dumps(fila, ensure_ascii=False, indent=1)); up.write_text(json.dumps(sorted(usados | {l[2]})))
+    print("imagens gastas", gastas[0]); print(json.dumps(item, ensure_ascii=False, indent=1)); return True
+
+
+if __name__ == "__main__":  # ensaio em pasta separada, sem publicar
+    import datetime as dt, shutil
+    E_ = Path(__file__).resolve().parent.parent / "teste-referencia" / "serie"; shutil.rmtree(E_, ignore_errors=True); E_.mkdir(parents=True)
+    for n in ("fila.json", "usados.json"):
+        shutil.copy(P.POSTS / n, E_ / n)
+    P.POSTS = E_; print(do_dia(dt.date.fromisoformat(os.environ.get("DATA", "2026-12-29")), json.loads((E_ / "fila.json").read_text()), E_ / "fila.json"))

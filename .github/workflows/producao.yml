@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       data: {description: "Data AAAA-MM-DD (vazio = hoje)", required: false}
+      aguardar: {description: "1 = não publicar até o ok da Mariana", required: false}
 permissions:
   contents: write
 concurrency: carrossel
@@ -18,7 +19,7 @@ jobs:
         with: {python-version: "3.12"}
       - name: Instalar
         run: |
-          pip install -q requests pillow
+          pip install -q requests pillow playwright opencv-python-headless "rembg[cpu]"
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/google/fonts.git /tmp/gf
           git -C /tmp/gf sparse-checkout set ofl/nunito ofl/dancingscript ofl/josefinsans ofl/playfairdisplay
           mkdir -p robo-carrossel/fontes
@@ -34,6 +35,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           DATA: ${{ github.event.inputs.data }}
+          AGUARDAR: ${{ github.event.inputs.aguardar }}
         run: python producao.py
       - name: Guardar
         run: |

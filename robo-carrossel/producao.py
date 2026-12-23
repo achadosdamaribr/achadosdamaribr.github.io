@@ -13,6 +13,7 @@ POSTS = RAIZ / "posts"; POSTS.mkdir(exist_ok=True)
 BASE_URL = "https://achadosdamaribr.github.io/posts"
 HORA = "12:00"
 MIN_PRODUTOS, MAX_PRODUTOS = 3, 6
+SERIE_DESDE, SERIE_DIAS = dt.date(2026, 12, 29), (1, 5)  # aprovada pela Mariana em 22/12
 
 EXCL = {
     "bathroom": r"natal|entrada|lavar roupa|maquina de lavar|cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe|cama",
@@ -236,6 +237,15 @@ def main():
     fila = json.loads(fila_p.read_text()) if fila_p.exists() else []
     if any(f["data"] == data.strftime("%d/%m/%Y") for f in fila):
         print("já existe post para", data); return
+    if data >= SERIE_DESDE and data.weekday() in SERIE_DIAS:  # terça e sábado: "achado nos detalhes"
+        import serie
+        try:
+            if serie.do_dia(data, fila, fila_p):
+                return
+        except Exception as e:
+            print("série falhou, sai a lista do dia:", e, file=sys.stderr)
+        fila = json.loads(fila_p.read_text()) if fila_p.exists() else []
+    listas = [f for f in fila if f.get("serie") != "detalhes"]
     usados_p = POSTS / "usados.json"
     ids_usados = set(json.loads(usados_p.read_text())) if usados_p.exists() else set()
     i_tema = (data.toordinal() + int(os.environ.get("DESLOCA", "0"))) % len(TEMAS)
@@ -250,7 +260,7 @@ def main():
     if not MAGALU_OK and loja == "Magalu":
         loja = "Mercado Livre"
     # Primeiro troca o TEMA (sem repetir os 3 últimos), só depois a loja: assim o mix de lojas é respeitado.
-    recentes = {f.get("tema_id") for f in fila[-3:]}
+    recentes = {f.get("tema_id") for f in listas[-3:]}
     roda = [(i_tema + k) % len(TEMAS) for k in range(len(TEMAS))]
     lojas_ordem = [loja] + [x for x in ["Mercado Livre", "Magalu", "Shopee"] if x != loja and (x != "Magalu" or MAGALU_OK)]
     opcoes = ([(lojas_ordem[0], i) for i in roda if i not in recentes] + [(x, i) for x in lojas_ordem[1:] for i in roda if i not in recentes]
@@ -312,7 +322,7 @@ def main():
             v.unlink()
         return
     lojas = {p[2][1] for p in prontos}
-    titulo, t["destaque"] = gancho_do_dia(sum(f.get("tema_id") == i_tema for f in fila), i_tema, len(prontos))
+    titulo, t["destaque"] = gancho_do_dia(sum(f.get("tema_id") == i_tema for f in listas), i_tema, len(prontos))
     t["titulo"] = titulo.replace("da Shopee", NOME_LOJA[loja])
     linha = linha_da_capa(t["titulo"], len(prontos), loja)
     cenas = saida / "cenas"; cenas.mkdir(exist_ok=True)  # cenas sem texto: ponto de partida dos vídeos
@@ -320,7 +330,7 @@ def main():
         img.convert("RGB").save(cenas / f"{l[2]}.jpg", quality=92)
     fc = C.cloudflare(CAPA[t["comodo"]] + ", the upper half of the frame is an empty plain softly lit wall with no mirror, no window and no art, " + C.ESTILO)
     arqs = ["01-capa.jpg"]
-    estilo = E.proximo([f.get("estilo") for f in fila])  # nunca repete o estilo da capa anterior
+    estilo = E.proximo([f.get("estilo") for f in listas])  # nunca repete o estilo da capa anterior
     E.capa(fc, "Da série:", t["titulo"], t["destaque"], linha, True, estilo).save(saida / arqs[0], quality=92)
     for k, (img, nome, l, _) in enumerate(prontos, 2):
         a = f"{k:02d}-produto.jpg"; C.slide_produto(img, nome, "esq" if k % 2 else "dir", True).save(saida / a, quality=92); arqs.append(a)

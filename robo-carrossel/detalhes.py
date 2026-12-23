@@ -349,6 +349,30 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
 
 
 # ---------------- textos (Gemini olha a cena pronta) ----------------
+def conferir(prod, cena, nome, notas):
+    """Segundo olhar com um recorte de perto de cada detalhe: a peça citada tem de estar ali, bem visível."""
+    import os, requests
+    fica = []
+    for t, (x, y) in notas:
+        if len(fica) == 3:
+            break
+        b = 230; perto = cena.crop((int(max(0, x - b)), int(max(0, y - b)), int(min(W, x + b)), int(min(H, y + b))))
+        ped = (f"Imagem 1: foto da loja de \"{nome}\". Imagem 2: recorte de perto de um ponto do mesmo produto. Alguém quer escrever ao lado desse ponto: \"{t}\". "
+               "Primeiro descreva em uma frase o que aparece no centro do recorte. Depois diga se a peça, a cor ou o material que a frase cita aparece ali com clareza E também existe na foto da loja. "
+               'Dúvida = false. Responda só JSON {"vejo": texto, "aparece_no_recorte": bool, "existe_na_loja": bool}')
+        try:
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=90,
+                              json={"contents": [{"parts": [{"text": ped}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(prod)}}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(perto)}}]}],
+                                    "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}})
+            j = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"]); ok = j.get("aparece_no_recorte") is True and j.get("existe_na_loja") is True
+        except Exception as e:
+            j, ok = {"vejo": str(e)}, False
+        print("  confere:", ok, "|", t, "|", str(j.get("vejo"))[:80])
+        if ok:
+            fica.append((t, (x, y)))
+    return fica
+
+
 def textos(prod, cena, nome, evitar=()):
     """Escolhe do banco (frases.py) só o que é verdade na foto e diz onde fica cada detalhe. Devolve None se faltar assunto."""
     import os, requests
@@ -380,6 +404,7 @@ def textos(prod, cena, nome, evitar=()):
                 q = (x["ponto"][1] * W / 1000, x["ponto"][0] * H / 1000)
                 if all(math.hypot(q[0] - c, q[1] - d) > 80 for _, (c, d) in fica):
                     fica.append((notas[x["n"]], q))
+            fica = conferir(prod, cena, nome, fica[:5])
             if len(fica) < 2:
                 continue
             cx = lambda b: (b[1] * W / 1000, b[0] * H / 1000, b[3] * W / 1000, b[2] * H / 1000) if isinstance(b, list) and len(b) == 4 else None
