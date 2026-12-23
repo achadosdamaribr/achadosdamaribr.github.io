@@ -4,7 +4,7 @@ GERAIS = ["cor neutra que combina com tudo", "olha esse acabamento", "tamanho qu
 CHECKS = ["delicado", "discreto", "charmoso", "compacto", "clássico", "moderno", "dobrável", "leve de olhar", "aconchegante"]
 TIPOS = [
     (r"mini mop|rodinho de pia", ["o mini mop mais lindinho!", "até o mop de pia pode ser bonito", "o mop que cabe na mão"],
-     ["dobra bem aqui", "toque de cobre no branco", "fininho e discreto", "cabo com vãozinho pra pendurar", "larguinho pra passar na pia", "branco que some na cozinha", "cabe do lado da torneira"], ["a pia agradece", "bonito até à vista"]),
+     ["dobra bem aqui", "toque de cobre no branco", "fininho e discreto", "cabo vazado, que charme", "larguinho pra passar na pia", "branquinho que combina com a pia", "miudinho de guardar"], ["a pia agradece", "bonito até à vista"]),
     (r"garrafa|copo termico|caneca", ["a garrafa que vai com você", "o cafézinho merece isso", "companheira de mesa e de bolsa"],
      ["tampa com alcinha", "aro em inox à mostra", "cor lisinha e sóbria", "fininha pra segurar", "alça pra levar no dedo", "bico embutido na tampa", "canudo que já vem junto", "desenho delicado na lateral"], ["cabe na sua rotina", "pra levar pra todo canto"]),
     (r"cesto|cesta|cachepot", ["o cesto que esconde a bagunça", "o cesto que virou decoração", "bagunça guardada com charme"],
