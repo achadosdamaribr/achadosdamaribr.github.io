@@ -5,14 +5,14 @@ from pathlib import Path
 from PIL import Image
 import carrossel as C, producao as P, serie as S
 B = Path("../teste-referencia/base"); E_ = Path("../teste-referencia/serie").resolve(); shutil.rmtree(E_, ignore_errors=True); E_.mkdir(parents=True)
-cenas = {True: ["m2-2mao", "m2-1mao"], False: ["2-2atual", "m2-1mao"]}; vez = {True: 0, False: 0}
+cenas = {True: ["mop1", "mop1"], False: ["mop2", "mop2"]}; vez = {True: 0, False: 0}
 def falsa(prompt, ref=None, semente=None):
-    if "different three-quarter" in prompt: n = "2-2atual"
+    if "different three-quarter" in prompt: n = "mop2"
     else:
         m = "woman's hand" in prompt; n = cenas[m][vez[m] % 2 if m else 0]; vez[m] += 1
     print("cena de teste", n); return Image.open(B / f"{n}.jpg").convert("RGB")
-C.cloudflare = falsa; S.ITENS = [i for i in S.ITENS if "abajur" in i[0]]
-S.ITENS[0] = ("abajur classico cabeceira",) + S.ITENS[0][1:]
+C.cloudflare = falsa; S.ITENS = [i for i in S.ITENS if "mini mop" in i[0]]
+S.ITENS[0] = ("mini mop de pia  rodinho",) + S.ITENS[0][1:]
 for n in ("fila.json", "usados.json"): shutil.copy(P.POSTS / n, E_ / n)
 P.POSTS = E_
 print("RESULTADO", S.do_dia(dt.date(2026, 12, 29), json.loads((E_ / "fila.json").read_text()), E_ / "fila.json"))
