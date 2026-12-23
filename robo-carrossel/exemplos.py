@@ -8,7 +8,7 @@ for id_, nome, curto, prod, capa, uso, det in [
     ("cesto", "Cachepot Cesto De Corda Natural Para Plantas", "cesto de corda para plantas", "m3-0produto", "m3-2mao", "3-2atual", "m3-1mao"),
     ("mop", "Mini Mop De Pia Rodinho De Pia Inteligente Dobravel Elegant Branco", "mini mop de pia", "mop2", "mop1", "mop2", None)]:
     P = S / id_; P.mkdir(parents=True, exist_ok=True); im = o(capa); rec = D.recorte(im)
-    for n in range(6):
+    for n in range(9):
         t = D.textos(o(prod), im, nome)
         if not t: continue
         m = D.limpar(rec, t["produto"], t["braco"]); a, e = D.anotar(im, t["frase"], t["notas"], t["checks"], t["frase2"], t["braco"], semente=n + 5, mascara=m)
@@ -20,7 +20,7 @@ for id_, nome, curto, prod, capa, uso, det in [
     C.slide_produto(o(uso), curto, "esq", True).save(P / "02.jpg", quality=92)
     if det:
         im = o(det); rec = D.recorte(im)
-        for n in range(6):
+        for n in range(9):
             t2 = D.textos(o(prod), im, nome, [x for x, _ in t["notas"]] + t["checks"])
             if not t2: continue
             a, e = D.anotar(im, None, t2["notas"][:2], (), None, t2["braco"], semente=n + 9, mascara=D.limpar(rec, t2["produto"], t2["braco"])); print("det", e or "ok", t2["notas"][:2])

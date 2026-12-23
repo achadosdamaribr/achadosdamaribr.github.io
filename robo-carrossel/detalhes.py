@@ -309,8 +309,12 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
     for b in blocos:
         if b.alvo:
             q, pts = seta(b, out, blocos, rnd); setas += q
+            if not pts and min(dt[int(min(max(j, 0), alt - 1)), int(min(max(i, 0), W - 1))] for i, j in ((b.x + b.w / 2, b.y), (b.x + b.w / 2, b.y + b.h), (b.x, b.y + b.h / 2), (b.x + b.w, b.y + b.h / 2))) > 60:
+                b.tipo = "fora"  # comentário longe e sem seta não faz sentido: sai
             for x, y in pts or []:
                 cv2.circle(ocup, (int(x), int(y)), 26, 255, -1)
+    if bm is not None:
+        ocup[bm > 0] = 255  # nada de desenho em cima do braço
     ocup[alt - 70:] = 255; ocup[:24] = 255; ocup[:, :22] = 255; ocup[:, W - 22:] = 255
     if story:
         ocup[60:190] = livre[60:190]; ocup[alt - 250:alt - 90] = livre[alt - 250:alt - 90]
@@ -329,14 +333,34 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
     pe = alt - 20 if not story else alt - 60
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{alt}" viewBox="0 0 {W} {alt}" font-family="H" letter-spacing="{ESP}">'
            f'<defs><filter id="s" x="0" y="0" width="{W}" height="{alt}" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#2a1608" flood-opacity=".8"/></filter></defs>'
-           f'<image href="data:image/jpeg;base64,{j}" width="{W}" height="{alt}"/><g filter="url(#s)">{tr}{setas}{des}{"".join(texto_svg(b) for b in blocos if b.tipo != "faixa")}</g>'
+           f'<image href="data:image/jpeg;base64,{j}" width="{W}" height="{alt}"/><g filter="url(#s)">{tr}{setas}{des}{"".join(texto_svg(b) for b in blocos if b.tipo not in ("faixa", "fora"))}</g>'
            f'{"".join(faixa_svg(b, rnd) for b in blocos if b.tipo == "faixa")}'
            f'<g font-family="N" font-size="25" fill="{CR}" letter-spacing="0" filter="url(#s)"><text x="{W / 2}" y="{pe}" text-anchor="middle">@meu.achadolar  ·  imagem ilustrativa feita com IA</text></g></svg>')
     return render(svg, alt), ""
 
 
 # ---------------- textos (Gemini olha a cena pronta) ----------------
-SEM_PROVA = re.compile(r"resistent|dur[aá]ve|melhor|barat|pre[cç]o|garant|qualidade|imperme|inox|bambu(?! )|original|econom|silencios|potent|r[aá]pid|segur|vale|inteligent|perfeit|incr[ií]v|transform|link|comiss|afiliad|\d+ ?(cm|ml|l|w|kg|reais)|r\$", re.I)
+SEM_PROVA = re.compile(r"resistent|dur[aá]ve|melhor|barat|pre[cç]o|garant|qualidade|imperme|inox|bambu(?! )|original|econom|silencios|potent|r[aá]pid|segur|vale|inteligent|f[aá]cil|firme|equil[ií]b|alcan|tudo|sempre|nunca|confort|pr[aá]tic|encaixe|perfeit|incr[ií]v|transform|link|comiss|afiliad|\d+ ?(cm|ml|l|w|kg|reais)|r\$", re.I)
+
+
+def julgar(prod, nome, notas):
+    """Segundo olhar, só nas frases: fica com o que dá para comprovar na foto da loja ou no nome."""
+    import os, requests
+    ped = (f"Foto da loja do produto \"{nome}\". Outra pessoa escreveu estes comentários sobre ele:\n" + "\n".join(f"{i}. {t}" for i, (t, _) in enumerate(notas)) +
+           "\nPara cada um responda: prova = o que exatamente na foto ou no nome comprova (ou \"nada\"); comprovado = true só se a peça citada existe na foto e a frase não promete resultado, facilidade, resistência ou uso; "
+           "natural = true só se a frase soa natural em português do Brasil, como uma amiga falaria; graca = nota de 0 a 10 de quanto a frase é gostosa de ler. "
+           'Seja severo. Responda só JSON {"itens": [{"n": número, "prova": texto, "comprovado": bool, "natural": bool, "graca": número}]}')
+    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=90,
+                      json={"contents": [{"parts": [{"text": ped}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(prod)}}]}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}})
+    it = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"]).get("itens", [])
+    bons = sorted([x for x in it if x.get("comprovado") is True and x.get("natural") is True and isinstance(x.get("n"), int) and x["n"] < len(notas)], key=lambda x: -float(x.get("graca") or 0))
+    fica = []
+    for x in bons:  # não repete a mesma parte do produto
+        t, (a, b) = notas[x["n"]]
+        if all(math.hypot(a - c, b - d) > 90 for _, (c, d) in fica):
+            fica.append((t, (a, b)))
+    print("  juiz:", [(notas[x["n"]][0], x.get("comprovado"), x.get("natural"), x.get("graca")) for x in it if isinstance(x.get("n"), int) and x["n"] < len(notas)])
+    return fica[:3]
 
 
 def textos(prod, cena, nome, evitar=()):
@@ -344,12 +368,13 @@ def textos(prod, cena, nome, evitar=()):
     ped = (f"Imagem 1: foto da loja do produto \"{nome}\". Imagem 2: cena com o mesmo produto. Você escreve anotações à mão sobre a imagem 2, em português do Brasil, "
            "tom de amiga carinhosa, tudo minúsculo, com acentos certos.\nResponda só JSON:\n"
            '{"frase": frase principal de 14 a 32 letras que cita o produto pelo nome simples (ex.: "o mini mop mais lindinho!"),\n'
-           ' "notas": lista de 3 objetos {"texto": comentário de 8 a 30 letras sobre UM detalhe visível, "ponto": [y, x] desse detalhe na imagem 2, de 0 a 1000},\n'
+           ' "notas": lista de 7 objetos {"texto": comentário de 8 a 30 letras sobre UM detalhe visível, "ponto": [y, x] desse detalhe na imagem 2, de 0 a 1000},\n'
            ' "checks": 3 qualidades de 1 a 2 palavras (até 14 letras), diferentes das notas,\n'
            ' "frase2": frase curta de fechamento de 12 a 24 letras sobre o cômodo ou a rotina,\n'
            ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, de 0 a 1000, ou null se não houver mão,\n'
            ' "produto": [y0, x0, y1, x1] caixa justa só do produto (com o que faz parte dele), sem móvel nem mão, de 0 a 1000}\n'
-           "Jeito das notas: diga o que o detalhe tem de gostoso ou útil, não só a cor. Bom: 'dobra e some no armário', 'luz passa pelos vãos', 'tampa que combina', 'alcinhas pra carregar'. Ruim: 'cabo branco', 'base marrom', 'detalhe lindo'. "
+           "Jeito das notas: descreva com carinho o que se VÊ, como quem aponta com o dedo. Bom: 'a luz passa pelos vãos', 'trancinha feita de corda', 'toque de cobre aqui', 'tampa que combina', 'dobra no meio' (se o nome disser dobrável). "
+           "Ruim: promessa de resultado ('alcança tudo', 'aperta fácil', 'dá equilíbrio') e descrição seca ('cabo branco', 'base marrom', 'detalhe lindo'). Se citar cor, confira na imagem 1. "
            "Os checks são adjetivos que completam 'ele é...': 'delicado', 'compacto', 'dobrável', 'charmoso'; nunca cor, material nem nome de peça.\n"
            "Regras: escreva apenas o que qualquer pessoa vê nas DUAS imagens ou lê no nome do produto. Não invente material, medida, resistência, qualidade, preço, resultado nem uso. "
            "Cada nota fala de uma parte diferente do produto e o ponto fica em cima dessa parte. Não fale da mão, da manga nem do cenário. Não use os objetos do cenário."
@@ -368,6 +393,9 @@ def textos(prod, cena, nome, evitar=()):
             notas = [(n["texto"].strip().lower(), (n["ponto"][1] * W / 1000, n["ponto"][0] * H / 1000)) for n in j.get("notas", []) if lim(n.get("texto"), 5, 34) and len(n.get("ponto") or []) == 2]
             if len(notas) < 2:
                 print("notas recusadas", j.get("notas")); continue
+            notas = julgar(prod, nome, notas)
+            if len(notas) < 2:
+                print("o juiz das frases deixou só", notas); continue
             ch = [c.strip().lower() for c in j.get("checks", []) if lim(c, 3, 16)][:3]; b = j.get("braco")
             return {"frase": j["frase"].strip().lower(), "notas": notas[:3], "checks": ch if len(ch) > 1 else [], "frase2": j["frase2"].strip().lower() if lim(j.get("frase2"), 8, 28) else None,
                     "braco": (b[1] * W / 1000 - 10, b[0] * H / 1000 - 10, b[3] * W / 1000 + 10, b[2] * H / 1000 + 10) if isinstance(b, list) and len(b) == 4 else None,
