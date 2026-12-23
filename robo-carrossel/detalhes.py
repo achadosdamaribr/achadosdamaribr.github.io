@@ -37,26 +37,47 @@ def recorte(img):
     return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
 
 
-def fundo(img, m, alt=H):
-    """Produto nítido, fundo desfocado e um pouco mais escuro; estica o fundo para o formato story."""
-    im = cv2.cvtColor(np.array(img.convert("RGB")), cv2.COLOR_RGB2BGR)
-    p = cv2.resize(im, (270, im.shape[0] // 4)); mp = cv2.dilate(cv2.resize(m, (270, im.shape[0] // 4)), np.ones((9, 9), np.uint8))
-    bg = cv2.inpaint(p, (mp > 20).astype(np.uint8), 5, cv2.INPAINT_TELEA)
-    dif = alt - im.shape[0]
-    if dif > 0:
-        a = dif // 2
-        bg = cv2.copyMakeBorder(bg, a // 4, (dif - a) // 4, 0, 0, cv2.BORDER_REFLECT_101)
-        im = cv2.copyMakeBorder(im, a, dif - a, 0, 0, cv2.BORDER_REFLECT_101); m = cv2.copyMakeBorder(m, a, dif - a, 0, 0, cv2.BORDER_CONSTANT, value=0)
-    bg = cv2.GaussianBlur(cv2.resize(bg, (W, alt), interpolation=cv2.INTER_CUBIC), (0, 0), 9)
+def encaixar(cena, m, alt, f, braco):
+    """Põe a cena (reduzida por f, se faltar espaço) numa tela 1080 x alt e completa as bordas com o próprio fundo.
+    Devolve imagem, máscara, onde foi completado e a conversão de coordenadas."""
+    im = cv2.cvtColor(np.array(cena.convert("RGB")), cv2.COLOR_RGB2BGR); w, h = int(W * f), int(H * f)
+    if f < 1:
+        im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA); m = cv2.resize(m, (w, h))
+    lado = 0 if braco and braco[0] < W - braco[2] else W - w if braco else (W - w) // 2  # o braço continua saindo da borda
+    topo = (H - h) + (alt - H) // 2; b = (topo, alt - topo - h, lado, W - w - lado)
+    ext = cv2.copyMakeBorder(np.zeros((h, w), np.uint8), *b, cv2.BORDER_CONSTANT, value=255)
+    return cv2.copyMakeBorder(im, *b, cv2.BORDER_REFLECT_101), cv2.copyMakeBorder(m, *b, cv2.BORDER_CONSTANT, value=0), ext, (lambda x, y: (x * f + lado, y * f + topo))
+
+
+def fundo(im, m, ext, caixa_braco):
+    """Produto nítido, fundo desfocado e um pouco mais escuro; onde foi completado, desfoque bem maior."""
+    alt = im.shape[0]; t = (270, alt // 4)
+    p = cv2.resize(im, t); mp = cv2.dilate(cv2.resize(m, t), np.ones((9, 9), np.uint8))
+    if ext.any():  # reflete o fundo já sem o produto, para não espelhar pedaços dele
+        ys, xs = np.nonzero(ext == 0); y0, y1, x0, x1 = ys.min() // 4 + 1, ys.max() // 4, xs.min() // 4 + (1 if xs.min() else 0), (xs.max() + 1) // 4
+        d = cv2.inpaint(p[y0:y1, x0:x1], (mp[y0:y1, x0:x1] > 20).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+        p = cv2.copyMakeBorder(d, y0, t[1] - y1, x0, t[0] - x1, cv2.BORDER_REFLECT_101)
+        forte = cv2.GaussianBlur(cv2.copyMakeBorder(d, y0, t[1] - y1, x0, t[0] - x1, cv2.BORDER_REPLICATE), (0, 0), 26).astype(np.float32)
+        g = cv2.GaussianBlur(cv2.dilate(cv2.resize(ext, t), np.ones((31, 31), np.uint8)), (0, 0), 14).astype(np.float32)[..., None] / 255
+        bg = (forte * g + p.astype(np.float32) * (1 - g)).astype(np.uint8)
+    else:
+        bg = cv2.inpaint(p, (mp > 20).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+    bg = cv2.GaussianBlur(cv2.resize(bg, (W, alt), interpolation=cv2.INTER_CUBIC), (0, 0), 9).astype(np.float32)
+    if caixa_braco:  # a manga nem sempre entra no recorte: ali o fundo fica nítido, com borda suave
+        x0, y0, x1, y1 = [int(v) for v in caixa_braco]; z = np.zeros((alt, W), np.uint8); z[max(0, y0):y1, max(0, x0):min(W, x1)] = 255
+        if x1 > W - 30:
+            z = cv2.copyMakeBorder(z, 0, 0, 0, 120, cv2.BORDER_REPLICATE)
+        z = cv2.GaussianBlur(z, (0, 0), 20)[:, :W].astype(np.float32)[..., None] / 255
+        bg = im.astype(np.float32) * z + bg * (1 - z)
     al = cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)), (0, 0), 1.6).astype(np.float32)[..., None] / 255
-    # sombra leve do próprio produto no fundo, para não parecer colado
     so = cv2.GaussianBlur(m, (0, 0), 22).astype(np.float32)[..., None] / 255
-    bg = bg.astype(np.float32) * np.float32([.84, .82, .84]) * (1 - .22 * so)
-    # fundo muito claro atrás de letra creme: escurece mais
-    lum = float(np.percentile(bg.mean(2)[m == 0], 80)) if (m == 0).any() else 120
+    esc_ = np.float32([.84, .82, .84]) * (1 - .22 * so)
+    lum = float(np.percentile((bg * esc_).mean(2)[m == 0], 80)) if (m == 0).any() else 120
     if lum > 138:
-        bg *= 138 / lum
-    return (im * al + bg * (1 - al)).clip(0, 255).astype(np.uint8), m
+        esc_ = esc_ * (138 / lum)
+    if caixa_braco:
+        esc_ = esc_ * (1 - z) + .96 * z
+    return (im * al + bg * esc_ * (1 - al)).clip(0, 255).astype(np.uint8)
 
 
 def larg(t, s):
@@ -219,17 +240,23 @@ def render(svg, alt):
     return im
 
 
-def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story=False, semente=1, mascara=None):
+def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story=False, semente=1, mascara=None, escala=1.0):
     """cena 1080x1350. notas: [(texto, (x, y) do detalhe na cena)]. braco: caixa (x0, y0, x1, y1) da mão/braço ou None."""
     rnd = random.Random(semente); alt = 1920 if story else H
     m = mascara if mascara is not None else recorte(cena)
     area = (m > 0).mean()
     if not .06 < area < .62:
         return None, f"recorte ruim ({area:.0%})"
-    base, m = fundo(cena, m, alt); dy = (alt - H) // 2
-    bm = None
+    m0 = m; im, m, ext, conv = encaixar(cena, m, alt, escala, braco)
+
+    def falta(motivo):  # não coube: mostra a cena um pouco menor, com mais fundo em volta
+        if escala > .8:
+            return anotar(cena, frase, notas, checks, frase2, braco, story, semente, m0, escala - .1)
+        return None, motivo
+    bm = cb = None
     if braco:
-        bm = np.zeros((alt, W), np.uint8); x0, y0, x1, y1 = [int(v) for v in braco]; bm[max(0, y0 + dy):y1 + dy, max(0, x0):x1] = 255
+        cb = (*conv(*braco[:2]), *conv(*braco[2:])); bm = np.zeros((alt, W), np.uint8); x0, y0, x1, y1 = [int(v) for v in cb]; bm[max(0, y0):y1, max(0, x0):x1] = 255
+    base = fundo(im, m, ext, cb)
     tr, out = contorno(m, bm, alt)
     ocup = cv2.dilate(out, np.ones((21, 21), np.uint8)); livre = ocup.copy(); blocos = []
     if story:  # o Instagram cobre o alto e o pé do story
@@ -248,23 +275,25 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
             if len(ls) <= 2 and por(Bloco("faixa", ls, s), lambda x, y: y * 1.2 + abs(x - 380) * .15):
                 break
         else:
-            return None, "sem espaço para a frase"
+            return falta("sem espaço para a frase")
     dt = cv2.distanceTransform((out == 0).astype(np.uint8), cv2.DIST_L2, 5)
 
     def folga(b, x, y):  # deixa 70 a 150 px entre o texto e o contorno, para a seta aparecer
         q = [(x, y - b.h / 2), (x, y + b.h / 2), (x - b.w / 2, y), (x + b.w / 2, y)]
         d = min(dt[int(min(max(j, 0), alt - 1)), int(min(max(i, 0), W - 1))] for i, j in q)
-        return (70 - d) * 5 if d < 70 else max(0, d - 150) * .5
+        # a seta não pode atravessar o produto para chegar no detalhe
+        meio = sum(m[int(y + (al[1] - y) * k / 14), int(x + (al[0] - x) * k / 14)] > 0 for k in range(1, 14) if 0 <= int(x + (al[0] - x) * k / 14) < W and 0 <= int(y + (al[1] - y) * k / 14) < alt)
+        return ((70 - d) * 5 if d < 70 else max(0, d - 150) * .5) + meio * 22
     postas = 0
     for t, (ax, ay) in notas:
-        al = (ax, ay + dy)
+        al = conv(ax, ay)
         for s, mx in ((50, 400), (46, 330), (44, 260)):
             ls = quebra(t, s, mx)
             b = Bloco("nota", ls, s, al)
             if len(ls) <= 3 and por(b, lambda x, y: math.hypot(x - al[0], (y - al[1]) * 1.1) + folga(b, x, y)):
                 postas += 1; break
     if notas and postas < min(2, len(notas)):
-        return None, "sem espaço para os comentários"
+        return falta("sem espaço para os comentários")
     if checks:
         for s in (48, 44):
             if por(Bloco("check", list(checks), s), lambda x, y: (alt - y) * .8 + abs(x - 190) * .3):
@@ -286,12 +315,15 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
     if story:
         ocup[60:190] = livre[60:190]; ocup[alt - 250:alt - 90] = livre[alt - 250:alt - 90]
     # desenhinhos: só onde sobrou espaço
-    des = ""
-    for i in range(16 if not story else 24):
+    des = ""; feitos = []
+    for i in range(14 if not story else 24):
         d = cv2.distanceTransform((ocup == 0).astype(np.uint8), cv2.DIST_L2, 5); ys, xs = np.nonzero(d > 34)
         if not len(ys):
             break
         k = rnd.randrange(len(ys)); x, y = int(xs[k]), int(ys[k]); f = [brilho, flor, brilho, coracao][i % 4]
+        if any(g is f and math.hypot(x - a, y - c) < 330 for g, a, c in feitos):
+            f = next((g for g in (brilho, coracao, flor) if not any(h is g and math.hypot(x - a, y - c) < 330 for h, a, c in feitos)), brilho)
+        feitos.append((f, x, y))
         des += f(x, y, rnd.uniform(1.5, 2.0) if f is not flor else rnd.uniform(1.8, 2.2), *( [CR] if i % 8 == 7 else [])); cv2.circle(ocup, (x, y), 78, 255, -1)
     j = base64.b64encode(cv2.imencode(".jpg", base, [1, 94])[1]).decode()
     pe = alt - 20 if not story else alt - 60
@@ -304,7 +336,7 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
 
 
 # ---------------- textos (Gemini olha a cena pronta) ----------------
-SEM_PROVA = re.compile(r"resistent|dur[aá]ve|melhor|barat|pre[cç]o|garant|qualidade|imperme|inox|bambu(?! )|original|econom|silencios|potent|r[aá]pid|segur|vale|perfeit|incr[ií]v|transform|link|comiss|afiliad|\d+ ?(cm|ml|l|w|kg|reais)|r\$", re.I)
+SEM_PROVA = re.compile(r"resistent|dur[aá]ve|melhor|barat|pre[cç]o|garant|qualidade|imperme|inox|bambu(?! )|original|econom|silencios|potent|r[aá]pid|segur|vale|inteligent|perfeit|incr[ií]v|transform|link|comiss|afiliad|\d+ ?(cm|ml|l|w|kg|reais)|r\$", re.I)
 
 
 def textos(prod, cena, nome, evitar=()):
@@ -317,6 +349,8 @@ def textos(prod, cena, nome, evitar=()):
            ' "frase2": frase curta de fechamento de 12 a 24 letras sobre o cômodo ou a rotina,\n'
            ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, de 0 a 1000, ou null se não houver mão,\n'
            ' "produto": [y0, x0, y1, x1] caixa justa só do produto (com o que faz parte dele), sem móvel nem mão, de 0 a 1000}\n'
+           "Jeito das notas: diga o que o detalhe tem de gostoso ou útil, não só a cor. Bom: 'dobra e some no armário', 'luz passa pelos vãos', 'tampa que combina', 'alcinhas pra carregar'. Ruim: 'cabo branco', 'base marrom', 'detalhe lindo'. "
+           "Os checks são adjetivos que completam 'ele é...': 'delicado', 'compacto', 'dobrável', 'charmoso'; nunca cor, material nem nome de peça.\n"
            "Regras: escreva apenas o que qualquer pessoa vê nas DUAS imagens ou lê no nome do produto. Não invente material, medida, resistência, qualidade, preço, resultado nem uso. "
            "Cada nota fala de uma parte diferente do produto e o ponto fica em cima dessa parte. Não fale da mão, da manga nem do cenário. Não use os objetos do cenário."
            + (f" Já foi dito em outro slide, não repita: {', '.join(evitar)}." if evitar else ""))
