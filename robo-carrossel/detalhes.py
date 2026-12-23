@@ -340,66 +340,44 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
 
 
 # ---------------- textos (Gemini olha a cena pronta) ----------------
-SEM_PROVA = re.compile(r"resistent|dur[aá]ve|melhor|barat|pre[cç]o|garant|qualidade|imperme|inox|bambu(?! )|original|econom|silencios|potent|r[aá]pid|segur|vale|inteligent|f[aá]cil|firme|equil[ií]b|alcan|tudo|sempre|nunca|confort|pr[aá]tic|encaixe|perfeit|incr[ií]v|transform|link|comiss|afiliad|\d+ ?(cm|ml|l|w|kg|reais)|r\$", re.I)
-
-
-def julgar(prod, nome, notas):
-    """Segundo olhar, só nas frases: fica com o que dá para comprovar na foto da loja ou no nome."""
-    import os, requests
-    ped = (f"Foto da loja do produto \"{nome}\". Outra pessoa escreveu estes comentários sobre ele:\n" + "\n".join(f"{i}. {t}" for i, (t, _) in enumerate(notas)) +
-           "\nPara cada um responda: prova = o que exatamente na foto ou no nome comprova (ou \"nada\"); comprovado = true só se a peça citada existe na foto e a frase não promete resultado, facilidade, resistência ou uso; "
-           "natural = true só se a frase soa natural em português do Brasil, como uma amiga falaria; graca = nota de 0 a 10 de quanto a frase é gostosa de ler. "
-           'Seja severo. Responda só JSON {"itens": [{"n": número, "prova": texto, "comprovado": bool, "natural": bool, "graca": número}]}')
-    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=90,
-                      json={"contents": [{"parts": [{"text": ped}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(prod)}}]}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}})
-    it = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"]).get("itens", [])
-    bons = sorted([x for x in it if x.get("comprovado") is True and x.get("natural") is True and isinstance(x.get("n"), int) and x["n"] < len(notas)], key=lambda x: -float(x.get("graca") or 0))
-    fica = []
-    for x in bons:  # não repete a mesma parte do produto
-        t, (a, b) = notas[x["n"]]
-        if all(math.hypot(a - c, b - d) > 90 for _, (c, d) in fica):
-            fica.append((t, (a, b)))
-    print("  juiz:", [(notas[x["n"]][0], x.get("comprovado"), x.get("natural"), x.get("graca")) for x in it if isinstance(x.get("n"), int) and x["n"] < len(notas)])
-    return fica[:3]
-
-
 def textos(prod, cena, nome, evitar=()):
-    """Frase, comentários com o ponto do detalhe, checklist e caixa do braço. Só o que se vê ou está no nome."""
-    ped = (f"Imagem 1: foto da loja do produto \"{nome}\". Imagem 2: cena com o mesmo produto. Você escreve anotações à mão sobre a imagem 2, em português do Brasil, "
-           "tom de amiga carinhosa, tudo minúsculo, com acentos certos.\nResponda só JSON:\n"
-           '{"frase": frase principal de 14 a 32 letras que cita o produto pelo nome simples (ex.: "o mini mop mais lindinho!"),\n'
-           ' "notas": lista de 7 objetos {"texto": comentário de 8 a 30 letras sobre UM detalhe visível, "ponto": [y, x] desse detalhe na imagem 2, de 0 a 1000},\n'
-           ' "checks": 3 qualidades de 1 a 2 palavras (até 14 letras), diferentes das notas,\n'
-           ' "frase2": frase curta de fechamento de 12 a 24 letras sobre o cômodo ou a rotina,\n'
-           ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, de 0 a 1000, ou null se não houver mão,\n'
-           ' "produto": [y0, x0, y1, x1] caixa justa só do produto (com o que faz parte dele), sem móvel nem mão, de 0 a 1000}\n'
-           "Jeito das notas: descreva com carinho o que se VÊ, como quem aponta com o dedo. Bom: 'a luz passa pelos vãos', 'trancinha feita de corda', 'toque de cobre aqui', 'tampa que combina', 'dobra no meio' (se o nome disser dobrável). "
-           "Ruim: promessa de resultado ('alcança tudo', 'aperta fácil', 'dá equilíbrio') e descrição seca ('cabo branco', 'base marrom', 'detalhe lindo'). Se citar cor, confira na imagem 1. "
-           "Os checks são adjetivos que completam 'ele é...': 'delicado', 'compacto', 'dobrável', 'charmoso'; nunca cor, material nem nome de peça.\n"
-           "Regras: escreva apenas o que qualquer pessoa vê nas DUAS imagens ou lê no nome do produto. Não invente material, medida, resistência, qualidade, preço, resultado nem uso. "
-           "Cada nota fala de uma parte diferente do produto e o ponto fica em cima dessa parte. Não fale da mão, da manga nem do cenário. Não use os objetos do cenário."
-           + (f" Já foi dito em outro slide, não repita: {', '.join(evitar)}." if evitar else ""))
+    """Escolhe do banco (frases.py) só o que é verdade na foto e diz onde fica cada detalhe. Devolve None se faltar assunto."""
     import os, requests
+    import frases as T
+    tipo = next((t for t in T.TIPOS if re.search(t[0], C.norm(nome))), None)
+    capas, notas, fechos = (tipo[1], tipo[2] + T.GERAIS, tipo[3]) if tipo else ([], T.GERAIS, [])
+    if not capas:
+        return None
+    notas = [n for n in notas if n not in evitar]
+    ped = (f"Imagem 1: foto da loja do produto à venda: \"{nome}\". Imagem 2: cena com o mesmo produto. Tenho frases prontas para escrever à mão sobre a imagem 2.\n"
+           "COMENTÁRIOS:\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(notas)) + "\nQUALIDADES:\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(T.CHECKS)) +
+           "\nPara cada comentário diga o que nas DUAS imagens (ou no nome) prova que ele é verdade para o PRODUTO À VENDA. Planta, comida, livro e objetos do cenário não fazem parte do produto. "
+           "Se a peça, a cor ou o material citado não aparece com clareza, verdade = false. Na dúvida, false.\nResponda só JSON:\n"
+           '{"comentarios": [{"n": número, "prova": texto curto, "verdade": bool, "ponto": [y, x] do detalhe na imagem 2, em cima da peça citada, de 0 a 1000, "destaque": 0 a 10 de quanto esse detalhe chama atenção na foto}],\n'
+           ' "qualidades": números das 3 que mais combinam com o produto (não escolha "dobrável" se o nome não disser),\n'
+           ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, ou null se não houver mão,\n'
+           ' "produto": [y0, x0, y1, x1] caixa só do produto (com o que está dentro dele), sem móvel nem mão}')
     for m in ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] * 2:
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", headers={"x-goog-api-key": os.environ["GEMINI_KEY"]}, timeout=120,
                               json={"contents": [{"parts": [{"text": ped}, {"text": "Imagem 1:"}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(prod)}},
                                                             {"text": "Imagem 2:"}, {"inline_data": {"mime_type": "image/jpeg", "data": C._jpg64(cena, 1024)}}]}],
-                                    "generationConfig": {"temperature": .7, "responseMimeType": "application/json"}})
+                                    "generationConfig": {"temperature": .2, "responseMimeType": "application/json"}})
             j = C._json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-            lim = lambda t, a, b: isinstance(t, str) and a <= len(t.strip()) <= b and not SEM_PROVA.search(t)
-            if not lim(j.get("frase"), 10, 36):
-                print("frase recusada", j.get("frase")); continue
-            notas = [(n["texto"].strip().lower(), (n["ponto"][1] * W / 1000, n["ponto"][0] * H / 1000)) for n in j.get("notas", []) if lim(n.get("texto"), 5, 34) and len(n.get("ponto") or []) == 2]
-            if len(notas) < 2:
-                print("notas recusadas", j.get("notas")); continue
-            notas = julgar(prod, nome, notas)
-            if len(notas) < 2:
-                print("o juiz das frases deixou só", notas); continue
-            ch = [c.strip().lower() for c in j.get("checks", []) if lim(c, 3, 16)][:3]; b = j.get("braco")
-            return {"frase": j["frase"].strip().lower(), "notas": notas[:3], "checks": ch if len(ch) > 1 else [], "frase2": j["frase2"].strip().lower() if lim(j.get("frase2"), 8, 28) else None,
-                    "braco": (b[1] * W / 1000 - 10, b[0] * H / 1000 - 10, b[3] * W / 1000 + 10, b[2] * H / 1000 + 10) if isinstance(b, list) and len(b) == 4 else None,
-                    "produto": [q[1] * W / 1000, q[0] * H / 1000, q[3] * W / 1000, q[2] * H / 1000] if isinstance(q := j.get("produto"), list) and len(q) == 4 else None}
+            ok = [x for x in j.get("comentarios", []) if x.get("verdade") is True and isinstance(x.get("n"), int) and 0 <= x["n"] < len(notas) and len(x.get("ponto") or []) == 2]
+            print("  verdade:", [(notas[x["n"]], x.get("prova", "")[:40], x.get("destaque")) for x in ok])
+            ok.sort(key=lambda x: (x["n"] >= len(notas) - len(T.GERAIS), -float(x.get("destaque") or 0))); fica = []  # os gerais só entram se faltar
+            for x in ok:
+                q = (x["ponto"][1] * W / 1000, x["ponto"][0] * H / 1000)
+                if all(math.hypot(q[0] - c, q[1] - d) > 80 for _, (c, d) in fica):
+                    fica.append((notas[x["n"]], q))
+            if len(fica) < 2:
+                continue
+            cx = lambda b: (b[1] * W / 1000, b[0] * H / 1000, b[3] * W / 1000, b[2] * H / 1000) if isinstance(b, list) and len(b) == 4 else None
+            b = cx(j.get("braco")); ql = [T.CHECKS[i] for i in j.get("qualidades", []) if isinstance(i, int) and 0 <= i < len(T.CHECKS)]
+            ql = [q for q in ql if q != "dobrável" or "dobrav" in C.norm(nome)][:3]; k = sum(map(ord, nome))
+            return {"frase": capas[k % len(capas)], "notas": fica[:3], "checks": ql if len(ql) > 1 else [], "frase2": fechos[k % len(fechos)],
+                    "braco": (b[0] - 10, b[1] - 10, b[2] + 10, b[3] + 10) if b else None, "produto": cx(j.get("produto"))}
         except Exception as e:
             print("textos:", m, e)
     return None
@@ -432,9 +410,8 @@ def limpar(m, produto, braco):
     """Tira do recorte o móvel onde o produto está apoiado: só fica o que está na caixa do produto ou do braço."""
     if not produto:
         return m
-    k = np.zeros_like(m); f = 14
-    for c in (produto, braco):
-        if c:
-            x0, y0, x1, y1 = [int(v) for v in c]; k[max(0, y0 - f):y1 + f, max(0, x0 - f):x1 + f] = 255
+    k = np.zeros_like(m); k[:int(produto[3]) + 14] = 255  # só corta o que está abaixo do produto
+    if braco:
+        x0, y0, x1, y1 = [int(v) for v in braco]; k[max(0, y0):y1, max(0, x0):x1] = 255
     r = cv2.bitwise_and(m, k)
     return r if (r > 0).sum() > .35 * (m > 0).sum() else m
