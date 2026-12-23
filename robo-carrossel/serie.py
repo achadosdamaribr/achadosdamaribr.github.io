@@ -19,7 +19,7 @@ ITENS = [
     (r"almofada", "living room", "on a beige sofa", "holds the cushion by one side"),
     (r"panela|frigideira|bule|chaleira", "kitchen", "on a light kitchen counter", "holds the product up by its handle"),
 ]
-NAO = re.compile(r"kit \d{2}|\d{2} (pecas|potes)|teto|parede|pendente|capa|forro|poste|tapete|bebe|carro|solar")
+NAO = re.compile(r"kit \d{2}|\d{2} (pecas|potes)|teto|parede|pendente|capa|forro|poste|tapete|bebe|carro|solar|ergonom|enchimento|encosto")
 gastas = [0]
 
 
