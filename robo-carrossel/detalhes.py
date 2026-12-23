@@ -91,7 +91,11 @@ def quebra(t, s, mx):
             ls.append(a); a = p
         else:
             a = (a + " " + p).strip()
-    return ls + [a]
+    ls.append(a)
+    if len(ls) == 2:  # duas linhas de tamanho parecido, sem palavra sozinha
+        p = t.split()
+        ls = min(([" ".join(p[:i]), " ".join(p[i:])] for i in range(1, len(p))), key=lambda q: max(larg(q[0], s), larg(q[1], s)))
+    return ls
 
 
 class Bloco:
@@ -283,7 +287,7 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
         d = min(dt[int(min(max(j, 0), alt - 1)), int(min(max(i, 0), W - 1))] for i, j in q)
         # a seta não pode atravessar o produto para chegar no detalhe
         meio = sum(m[int(y + (al[1] - y) * k / 14), int(x + (al[0] - x) * k / 14)] > 0 for k in range(1, 14) if 0 <= int(x + (al[0] - x) * k / 14) < W and 0 <= int(y + (al[1] - y) * k / 14) < alt)
-        return ((70 - d) * 5 if d < 70 else max(0, d - 150) * .5) + meio * 22
+        return ((70 - d) * 5 if d < 70 else max(0, d - 150) * .5) + meio * 45
     postas = 0
     for t, (ax, ay) in notas:
         al = conv(ax, ay)
@@ -308,13 +312,18 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
     setas = ""
     for b in blocos:
         if b.alvo:
-            q, pts = seta(b, out, blocos, rnd); setas += q
+            q, pts = seta(b, out, blocos, rnd)
+            if pts and math.hypot(pts[-1][0] - b.alvo[0], pts[-1][1] - b.alvo[1]) > 250:
+                b.tipo = "fora"; continue  # a seta pararia longe do detalhe certo
+            setas += q
             if not pts and min(dt[int(min(max(j, 0), alt - 1)), int(min(max(i, 0), W - 1))] for i, j in ((b.x + b.w / 2, b.y), (b.x + b.w / 2, b.y + b.h), (b.x, b.y + b.h / 2), (b.x + b.w, b.y + b.h / 2))) > 60:
                 b.tipo = "fora"  # comentário longe e sem seta não faz sentido: sai
             for x, y in pts or []:
                 cv2.circle(ocup, (int(x), int(y)), 26, 255, -1)
     if bm is not None:
         ocup[bm > 0] = 255  # nada de desenho em cima do braço
+    if notas and not any(b.tipo == "nota" for b in blocos):
+        return falta("nenhum comentário perto do detalhe")
     ocup[alt - 70:] = 255; ocup[:24] = 255; ocup[:, :22] = 255; ocup[:, W - 22:] = 255
     if story:
         ocup[60:190] = livre[60:190]; ocup[alt - 250:alt - 90] = livre[alt - 250:alt - 90]
