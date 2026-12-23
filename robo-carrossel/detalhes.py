@@ -315,7 +315,8 @@ def textos(prod, cena, nome, evitar=()):
            ' "notas": lista de 3 objetos {"texto": comentário de 8 a 30 letras sobre UM detalhe visível, "ponto": [y, x] desse detalhe na imagem 2, de 0 a 1000},\n'
            ' "checks": 3 qualidades de 1 a 2 palavras (até 14 letras), diferentes das notas,\n'
            ' "frase2": frase curta de fechamento de 12 a 24 letras sobre o cômodo ou a rotina,\n'
-           ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, de 0 a 1000, ou null se não houver mão}\n'
+           ' "braco": [y0, x0, y1, x1] caixa de mão, braço e manga na imagem 2, de 0 a 1000, ou null se não houver mão,\n'
+           ' "produto": [y0, x0, y1, x1] caixa justa só do produto (com o que faz parte dele), sem móvel nem mão, de 0 a 1000}\n'
            "Regras: escreva apenas o que qualquer pessoa vê nas DUAS imagens ou lê no nome do produto. Não invente material, medida, resistência, qualidade, preço, resultado nem uso. "
            "Cada nota fala de uma parte diferente do produto e o ponto fica em cima dessa parte. Não fale da mão, da manga nem do cenário. Não use os objetos do cenário."
            + (f" Já foi dito em outro slide, não repita: {', '.join(evitar)}." if evitar else ""))
@@ -335,7 +336,8 @@ def textos(prod, cena, nome, evitar=()):
                 print("notas recusadas", j.get("notas")); continue
             ch = [c.strip().lower() for c in j.get("checks", []) if lim(c, 3, 16)][:3]; b = j.get("braco")
             return {"frase": j["frase"].strip().lower(), "notas": notas[:3], "checks": ch if len(ch) > 1 else [], "frase2": j["frase2"].strip().lower() if lim(j.get("frase2"), 8, 28) else None,
-                    "braco": (b[1] * W / 1000 - 10, b[0] * H / 1000 - 10, b[3] * W / 1000 + 10, b[2] * H / 1000 + 10) if isinstance(b, list) and len(b) == 4 else None}
+                    "braco": (b[1] * W / 1000 - 10, b[0] * H / 1000 - 10, b[3] * W / 1000 + 10, b[2] * H / 1000 + 10) if isinstance(b, list) and len(b) == 4 else None,
+                    "produto": [q[1] * W / 1000, q[0] * H / 1000, q[3] * W / 1000, q[2] * H / 1000] if isinstance(q := j.get("produto"), list) and len(q) == 4 else None}
         except Exception as e:
             print("textos:", m, e)
     return None
@@ -362,3 +364,15 @@ def final(cena, semente=1):
     return render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="H" letter-spacing="{ESP}"><defs><filter id="s" x="0" y="0" width="{W}" height="{H}" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#2a1608" flood-opacity=".8"/></filter></defs>'
                   f'<image href="data:image/jpeg;base64,{j}" width="{W}" height="{H}"/><g filter="url(#s)">{des}{texto_svg(a)}{texto_svg(c)}</g>{faixa_svg(b, rnd)}'
                   f'<text x="{W / 2}" y="{H - 24}" font-family="N" font-size="25" fill="{CR}" letter-spacing="0" text-anchor="middle">@meu.achadolar</text></svg>', H)
+
+
+def limpar(m, produto, braco):
+    """Tira do recorte o móvel onde o produto está apoiado: só fica o que está na caixa do produto ou do braço."""
+    if not produto:
+        return m
+    k = np.zeros_like(m); f = 14
+    for c in (produto, braco):
+        if c:
+            x0, y0, x1, y1 = [int(v) for v in c]; k[max(0, y0 - f):y1 + f, max(0, x0 - f):x1 + f] = 255
+    r = cv2.bitwise_and(m, k)
+    return r if (r > 0).sum() > .35 * (m > 0).sum() else m

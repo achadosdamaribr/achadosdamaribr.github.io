@@ -58,7 +58,7 @@ def montar(l, item, pasta):
         t = D.textos(prod, im, nome)
         if not t:
             return None
-        m = D.recorte(im); a, e = D.anotar(im, t["frase"], t["notas"], t["checks"], t["frase2"], t["braco"], semente=sem, mascara=m)
+        m = D.limpar(D.recorte(im), t["produto"], t["braco"]); a, e = D.anotar(im, t["frase"], t["notas"], t["checks"], t["frase2"], t["braco"], semente=sem, mascara=m)
         print("  anotar", e or "ok", json.dumps(t, ensure_ascii=False))
         if a is None:
             return None
@@ -83,7 +83,7 @@ def montar(l, item, pasta):
         t = D.textos(prod, im, nome, [n for n, _ in dados["t"]["notas"]] + dados["t"]["checks"])
         if not t:
             return None
-        a, e = D.anotar(im, None, t["notas"][:2], (), None, None, semente=sem + 2)
+        a, e = D.anotar(im, None, t["notas"][:2], (), None, None, semente=sem + 2, mascara=D.limpar(D.recorte(im), t["produto"], None))
         print("  anotar3", e or "ok", t["notas"][:2])
         if a is None:
             return None

@@ -32,7 +32,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
-        run: python ${{ github.event.inputs.script || 'serie.py' }}
+        run: python ${{ github.event.inputs.script || 'exemplos.py' }}
       - name: Guardar
         if: always()
         run: |
