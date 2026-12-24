@@ -1,0 +1,114 @@
+[
+ {
+  "id": "76843301",
+  "produto": "Kit Esfregão Limpa Tudo Lt Cabo 1,5m 5 Fibras Azul",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "67893458",
+  "produto": "Kit 2 Suporte De Parede Para Vassoura Aço Inoxidável Prateado",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "uso_errado | The broom/mop holder rack is standing directly on the kitchen countertop with its handles resting on the counter instead of being mounted on the wall."
+ },
+ {
+  "id": "67893458",
+  "produto": "Kit 2 Suporte De Parede Para Vassoura Aço Inoxidável Prateado",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "uso_errado | The product is designed to hang from a rod, but it is placed on a table in the image."
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "objeto_flutuando, uso_errado | The portable clothes dryer bag is placed standing on a wooden bench instead of being hung by its strap, making it look awkward and floating/unsupported properly."
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "revisor falhou: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=120)"
+ },
+ {
+  "id": "76843367",
+  "produto": "Varal De Parede Dobravel Alumínio O Mais Resistente Ate 80kg Alumínio",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76839566",
+  "produto": "Aparador Para Sofá  Mdf E Metal 180cm Tomada E Usb Amadeirado",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76843472",
+  "produto": "Mixer Portátil Black+decker M150 Sem Fio Para Vitaminas Preto 1.5v",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "produto_diferente, texto_estranho | The brand logo on the product was altered into gibberish text."
+ },
+ {
+  "id": "76843472",
+  "produto": "Mixer Portátil Black+decker M150 Sem Fio Para Vitaminas Preto 1.5v",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76839014",
+  "produto": "Kit 10 Colmeia Organizador De Gaveta 7 Divisórias Dobrável Cinza-escuro",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | Image 1 shows 10 organizers, but image 2 only shows 6 inside the drawer."
+ },
+ {
+  "id": "76839014",
+  "produto": "Kit 10 Colmeia Organizador De Gaveta 7 Divisórias Dobrável Cinza-escuro",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_ausente, comodo_visto=livingroom | The organizers from image 1 are completely missing in image 2."
+ },
+ {
+  "id": "76839014",
+  "produto": "Kit 10 Colmeia Organizador De Gaveta 7 Divisórias Dobrável Cinza-escuro",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, deformado | The organizers in image 2 have been altered in structure, showing fewer compartment dividers compared to the original product in image 1."
+ },
+ {
+  "id": "76838945",
+  "produto": "Organizador De Maquiagem Acrílico Com Gavetas Empilháveis Kit 5 Peças",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]

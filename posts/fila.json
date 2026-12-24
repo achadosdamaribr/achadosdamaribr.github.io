@@ -43,5 +43,71 @@
   "destaque": "paz",
   "linha": "5 achados da internet",
   "estilo": "faixa"
+ },
+ {
+  "data": "24/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-24/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/07-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-24/08-final.jpg"
+  ],
+  "legenda": "Passar o rodo mop plano deixa o chão limpo sem molhar as mãos. Olha só esses achados que facilitam a rotina! 🛋️✨\n\n1. rodo mop plano\n2. suporte organizador de parede\n3. varal de parede retrátil\n4. aparador estilo industrial\n5. misturador de bebidas\n6. organizador de acrílico\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosmercadolivre",
+  "tema": "eu não sabia que precisava disso até conhecer",
+  "tema_id": 6,
+  "destaque": "precisava",
+  "linha": "6 achados do Mercado Livre",
+  "estilo": "revista",
+  "produtos": [
+   {
+    "id": "76843301",
+    "loja": "Mercado Livre",
+    "nome": "Kit Esfregão Limpa Tudo Lt Cabo 1,5m 5 Fibras Azul",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_884925-MLA112587887758_062026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "67893458",
+    "loja": "Mercado Livre",
+    "nome": "Kit 2 Suporte De Parede Para Vassoura Aço Inoxidável Prateado",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_997871-MLB120119333142_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76843367",
+    "loja": "Mercado Livre",
+    "nome": "Varal De Parede Dobravel Alumínio O Mais Resistente Ate 80kg Alumínio",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_730582-MLB116014253780_092026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76839566",
+    "loja": "Mercado Livre",
+    "nome": "Aparador Para Sofá  Mdf E Metal 180cm Tomada E Usb Amadeirado",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_915884-MLB120538764064_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76843472",
+    "loja": "Mercado Livre",
+    "nome": "Mixer Portátil Black+decker M150 Sem Fio Para Vitaminas Preto 1.5v",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_661639-MLU74959617171_032024-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "76838945",
+    "loja": "Mercado Livre",
+    "nome": "Organizador De Maquiagem Acrílico Com Gavetas Empilháveis Kit 5 Peças",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_726676-MLB122100959344_122026-F.jpg",
+    "mao": false
+   }
+  ]
  }
 ]
