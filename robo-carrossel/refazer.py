@@ -23,7 +23,7 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     k = [p["id"] for p in it["produtos"]].index(pid)
     q = it["produtos"][k]  # a foto fica guardada no post: o produto pode ter saído do catálogo
     l = ["", q["loja"], pid, q["nome"], "", q["foto"]] if q.get("foto") else next(r for r in linhas if len(r) >= 6 and r[2] == pid)
-    rx, onde, comodo = next(i for i in t["itens"] if re.search(i[0], C.norm(l[3])))
+    rx, onde, comodo = next((i for i in t["itens"] if re.search(i[0], C.norm(l[3]))), (None, "in a cozy home", t["comodo"]))
     aj = ajuste.get(pid, {}); onde, comodo = aj.get("onde", onde), aj.get("comodo", comodo)
     prod = P.foto_produto(l); extra = ""
     acao = P.acao_da_mao(l[3]) if q.get("mao") and aj.get("mao", True) else None
