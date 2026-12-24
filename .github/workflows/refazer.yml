@@ -5,6 +5,7 @@ on:
       data: {description: "Data AAAA-MM-DD", required: true}
       ids: {description: "IDs dos produtos (vírgula)", required: false}
       capa: {description: "Refazer capa? (1 = sim)", required: false}
+      ajuste: {description: "JSON por produto: onde, comodo, mao, nome", required: false}
 permissions:
   contents: write
 concurrency: carrossel
@@ -35,6 +36,7 @@ jobs:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           DATA: ${{ github.event.inputs.data }}
           REFAZER_IDS: ${{ github.event.inputs.ids }}
+          AJUSTE: ${{ github.event.inputs.ajuste }}
           REFAZER_CAPA: ${{ github.event.inputs.capa }}
         run: python refazer.py
       - name: Guardar

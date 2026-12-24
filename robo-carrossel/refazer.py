@@ -18,20 +18,22 @@ saida = P.POSTS / data
 arqs = [u.rsplit("/", 1)[1] for u in it["imagens"]]
 linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))
 random.seed(); falhas = []
+ajuste = json.loads(os.environ.get("AJUSTE") or "{}")  # {"id": {"onde": "...", "comodo": "...", "mao": false, "nome": "..."}}
 for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     k = [p["id"] for p in it["produtos"]].index(pid)
     q = it["produtos"][k]  # a foto fica guardada no post: o produto pode ter saído do catálogo
     l = ["", q["loja"], pid, q["nome"], "", q["foto"]] if q.get("foto") else next(r for r in linhas if len(r) >= 6 and r[2] == pid)
     rx, onde, comodo = next(i for i in t["itens"] if re.search(i[0], C.norm(l[3])))
+    aj = ajuste.get(pid, {}); onde, comodo = aj.get("onde", onde), aj.get("comodo", comodo)
     prod = P.foto_produto(l); extra = ""
-    acao = P.acao_da_mao(l[3]) if q.get("mao") else None
+    acao = P.acao_da_mao(l[3]) if q.get("mao") and aj.get("mao", True) else None
     for tent in range(1, 5 if acao else 4):
         mao = acao if tent <= 2 else None
         img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo], mao=mao)
         ok, motivo, resp = C.revisar(prod, img, comodo, bool(mao))
         print("revisão", pid, tent, ok, motivo, file=sys.stderr)
         if ok:
-            nome = str(resp.get("nome_curto") or "").strip().lower() or C.nome_bonito(l[3])
+            nome = aj.get("nome") or str(resp.get("nome_curto") or "").strip().lower() or C.nome_bonito(l[3])
             a = arqs[k + 1]; num = int(a[:2])
             C.slide_produto(img, nome, "esq" if num % 2 else "dir", True).save(saida / a, quality=92)
             (saida / "cenas").mkdir(exist_ok=True); img.convert("RGB").save(saida / "cenas" / f"{pid}.jpg", quality=92)

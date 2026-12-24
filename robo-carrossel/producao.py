@@ -18,7 +18,7 @@ SERIE_DESDE, SERIE_DIAS = dt.date(2026, 12, 29), (1, 5)  # aprovada pela Mariana
 EXCL = {
     "bathroom": r"natal|entrada|lavar roupa|maquina de lavar|cozinha|condimento|tempero|pote|panela|papel toalha|alimento|geladeira|mesa|cafe|cama",
     "living room": r"banheiro|cozinha|pia|chuveiro|box|vaso sanitario|panela",
-    "kitchen": r"banheiro|vaso sanitario|chuveiro|box|cama|travesseiro|lencol|natal",
+    "kitchen": r"banheiro|vaso sanitario|chuveiro|box|cama|travesseiro|lencol|natal|maquiagem|cosmetico|joia|vassoura",
     "bedroom": r"cozinha|banheiro|panela|chuveiro|box|vaso sanitario|natal",
     "laundry room": r"cozinha|banheiro|cama|panela|natal|louca|maquiagem|geladeira|talher",
 }
@@ -83,7 +83,7 @@ TEMAS = [
         (r"cesto.*roupa|cesto", "in the corner of a calm bedroom", "bedroom")]),
     dict(titulo="eu não sabia que precisava disso até conhecer", destaque="precisava", comodo="kitchen", itens=[
         (r"mop|esfregao", "leaning on the wall of a clean cozy laundry corner", "laundry room"),
-        (r"^(?!.*(cadeira|poltrona|espelho|colchao|cama|\btv\b|televis|monitor|lombar|bicicleta|cortina)).*(dispenser|suporte)", "on a beige kitchen countertop", "kitchen"),
+        (r"^(?!.*(vassoura|cadeira|poltrona|espelho|colchao|cama|\btv\b|televis|monitor|lombar|bicicleta|cortina)).*(dispenser|suporte)", "on a beige kitchen countertop", "kitchen"),
         (r"varal(?!.*(luz|led|lampada))", "in a cozy laundry corner with wicker baskets", "laundry room"),
         (r"tomada|lampada inteligente|sensor", "in a cozy living room", SALA),
         (r"mini processador|mixer|triturador", "on a beige kitchen countertop", "kitchen"),
@@ -113,7 +113,7 @@ MAOS = [
     (r"saboneteira|dispenser.*(sabonete|sabao)", "presses the top of the dispenser"),
     (r"jogo de cama|lencol|travesseiro", "smooths the bedding"),
     (r"pote", None),  # vidro: a mão atravessa o pote e o revisor não percebe (teste de 22/12)
-    (r"mini processador|mixer|triturador", "holds the appliance by its body"),
+    (r"mini processador|mixer|triturador", None),
     (r"mop|esfregao|vassoura|rodo", "holds the handle"),
     (r"caixa organizadora|organizador.*(gaveta|geladeira|cozinha|banheiro)", "holds the outer edge, sliding it into place"),
 ]
