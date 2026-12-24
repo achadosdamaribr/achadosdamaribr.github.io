@@ -29,7 +29,12 @@ for pid in [x for x in os.environ.get("REFAZER_IDS", "").split(",") if x]:
     acao = P.acao_da_mao(l[3]) if q.get("mao") and aj.get("mao", True) else None
     for tent in range(1, 5 if acao else 4):
         mao = acao if tent <= 2 else None
-        img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo], mao=mao)
+        try:
+            img, ia = C.produto_na_cena(l[5], onde, "", set(), prod=prod, extra=extra, semente=random.randint(1, 10**6), proibido=P.PROIB[comodo], mao=mao)
+        except SystemExit:
+            raise
+        except Exception as e:
+            print("gerar falhou", pid, e, file=sys.stderr); continue
         ok, motivo, resp = C.revisar(prod, img, comodo, bool(mao))
         print("revisão", pid, tent, ok, motivo, file=sys.stderr)
         if ok:
