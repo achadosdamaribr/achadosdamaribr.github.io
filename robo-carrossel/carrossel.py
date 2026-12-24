@@ -127,6 +127,8 @@ def produto_na_cena(foto, onde, busca_fundo, usados, prod=None, extra="", sement
 
 # ---------------- revisor ----------------
 PERGUNTAS = {
+    "desmontado": "the product in image 2 is shown taken apart or as an exploded view, with a gap between parts that should be joined (even if the store photo shows it that way)",
+    "atravessa": "a solid object in image 2 passes through another one, for example a handle or leg going through a countertop, shelf or wall",
     "produto_diferente": "the product in image 2 differs from the product in image 1 (shape, color, material, label, number of parts)",
     "produto_ausente": "the product from image 1 is missing or hard to see in image 2",
     "produto_duplicado": "the product appears more than once in image 2 (unless image 1 itself shows a set)",
@@ -202,6 +204,8 @@ def revisar(prod, cena, comodo, mao=False):
 
 
 CORRECAO = {
+    "desmontado": "The product is fully assembled, all parts joined together, no gaps.",
+    "atravessa": "Nothing passes through any surface; leave free space around the product.",
     "mao_errada": "Exactly one relaxed natural hand with five clearly separated fingers.",
     "mao_atravessa": "The hand only touches the outside front of the product; every part of the product stays complete and solid.",
     "rosto": "Only one hand and forearm, no face and no body.",
