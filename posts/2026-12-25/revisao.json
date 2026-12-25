@@ -1,0 +1,58 @@
+[
+ {
+  "id": "76838936",
+  "produto": "Kit 6 Caixas Organizadoras Grandes Para Guarda-roupa Com Tam Kit 6 Caixas Organi",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842884",
+  "produto": "Kit Cesto De Roupa Suja Dobrável + 2 Sacos Para Lavanderia Bege",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "66522465",
+  "produto": "Varal De Roupa Parede E Muro Retratil Reforçado 25metros Preto",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The product in image 1 is a tall 6-tier shelving unit, but in image 2 it has been shortened to a 3-tier wall-mounted shelf."
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The shelving unit in image 2 has been modified to fit over a washing machine, changing its original structure and shape."
+ },
+ {
+  "id": "76845839",
+  "produto": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76843361",
+  "produto": "Reposição Para Mops Flash Limp",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ }
+]

@@ -101,5 +101,63 @@
     "mao": false
    }
   ]
+ },
+ {
+  "data": "25/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-25/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-25/07-final.jpg"
+  ],
+  "legenda": "O chão da\n\n1. organizador de roupas\n2. cestos de roupa\n3. varal de parede retrátil\n4. estante de aço\n5. refil para mop\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosmercadolivre",
+  "tema": "5 coisas que deixam sua casa mais eficiente sem gastar muito",
+  "tema_id": 7,
+  "destaque": "eficiente",
+  "linha": "achados do Mercado Livre",
+  "estilo": "seda",
+  "produtos": [
+   {
+    "id": "76838936",
+    "loja": "Mercado Livre",
+    "nome": "Kit 6 Caixas Organizadoras Grandes Para Guarda-roupa Com Tam Kit 6 Caixas Organizadoras",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_625447-MLB121891335545_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76842884",
+    "loja": "Mercado Livre",
+    "nome": "Kit Cesto De Roupa Suja Dobrável + 2 Sacos Para Lavanderia Bege",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_692878-MLB117173728431_092026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "66522465",
+    "loja": "Mercado Livre",
+    "nome": "Varal De Roupa Parede E Muro Retratil Reforçado 25metros Preto",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_757889-MLB118919790281_102026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76845839",
+    "loja": "Mercado Livre",
+    "nome": "Prateleira 6 Andares De Ferro Estante Para Escritório Aço",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_780630-MLB112601050654_062026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76843361",
+    "loja": "Mercado Livre",
+    "nome": "Reposição Para Mops Flash Limp",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_718546-MLU75592063244_042024-F.jpg",
+    "mao": true
+   }
+  ]
  }
 ]
