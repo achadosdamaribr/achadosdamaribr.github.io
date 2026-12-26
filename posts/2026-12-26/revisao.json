@@ -1,0 +1,82 @@
+[
+ {
+  "id": "68707854",
+  "produto": "Ventilador de Teto LED 100W 6 pás 3 cores Branco quente frio e Neutro Bivolt Sil",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "67882415",
+  "produto": "Espelho Lopazzi Base Reta Corpo Inteiro 170x70 Com Suporte de Chão Moldura Alumí",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "68701284",
+  "produto": "Kit Umidificador De Ar + 3 Essências 10ml | Difusor Aromatizador Vaso Escolha Se",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "69785172",
+  "produto": "Kit Peseira Para Cama 3 Peças 2 Capas de Almofadas Decorativa Flannel Fofinho Ma",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "revisor falhou: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=120)"
+ },
+ {
+  "id": "69785172",
+  "produto": "Kit Peseira Para Cama 3 Peças 2 Capas de Almofadas Decorativa Flannel Fofinho Ma",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The pillows and throw blanket in image 2 have different textures, patterns, and colors compared to the set in image 1."
+ },
+ {
+  "id": "69785172",
+  "produto": "Kit Peseira Para Cama 3 Peças 2 Capas de Almofadas Decorativa Flannel Fofinho Ma",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "comodo_visto=quarto | "
+ },
+ {
+  "id": "69785202",
+  "produto": "Kit 4 Capas de Almofadas para Sofá Premiun Suede Decorativo Casa Sala Quarto Sli",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_ausente | Image 1 shows a set of 4 pillows (two beige, two dark brown), but Image 2 only shows one dark brown pillow."
+ },
+ {
+  "id": "69785202",
+  "produto": "Kit 4 Capas de Almofadas para Sofá Premiun Suede Decorativo Casa Sala Quarto Sli",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "69785733",
+  "produto": "Kit 3 Quadros Decorativos Leão Religioso Salmos 23 e 91 Sala Quarto",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "69783510",
+  "produto": "Kit 2 Mesa De Cabeceira Criado Mudo Para Quarto Mesinha Com Gaveta E Com Pés de ",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]

@@ -159,5 +159,71 @@
     "mao": true
    }
   ]
+ },
+ {
+  "data": "26/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Shopee",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-26/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/07-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-26/08-final.jpg"
+  ],
+  "legenda": "Quando o quarto fica sem espaço para o livro e o abajur, a mesa de cabeceira resolve o problema de apoio. Vem ver essa seleção com ventilador de teto, espelho com moldura, umidificador de ar, kit de almofadas decorativas e quadros decorativos religiosos. 😉\n\n1. ventilador de teto\n2. espelho com moldura\n3. umidificador de ar\n4. kit de almofadas decorativas\n5. quadros decorativos religiosos\n6. mesa de cabeceira\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosdashopee",
+  "tema": "parece caro, mas é da Shopee",
+  "tema_id": 0,
+  "destaque": "caro",
+  "linha": "6 achados da Shopee",
+  "estilo": "mao",
+  "produtos": [
+   {
+    "id": "68707854",
+    "loja": "Shopee",
+    "nome": "Ventilador de Teto LED 100W 6 pás 3 cores Branco quente frio e Neutro Bivolt Silencioso com Luminária Design Moderno",
+    "foto": "https://cf.shopee.com.br/file/sg-11134201-825a2-mtjnm30bwv0g02",
+    "mao": false
+   },
+   {
+    "id": "67882415",
+    "loja": "Shopee",
+    "nome": "Espelho Lopazzi Base Reta Corpo Inteiro 170x70 Com Suporte de Chão Moldura Alumínio Quarto Sala Decorativo",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-7r98o-m7taq0e5d7ys2c",
+    "mao": false
+   },
+   {
+    "id": "68701284",
+    "loja": "Shopee",
+    "nome": "Kit Umidificador De Ar + 3 Essências 10ml | Difusor Aromatizador Vaso Escolha Seu Modelo Atomizador",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-820lt-mrajjv7ms3r961",
+    "mao": true
+   },
+   {
+    "id": "69785202",
+    "loja": "Shopee",
+    "nome": "Kit 4 Capas de Almofadas para Sofá Premiun Suede Decorativo Casa Sala Quarto Slim",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-820l4-msiz72mua32f15",
+    "mao": false
+   },
+   {
+    "id": "69785733",
+    "loja": "Shopee",
+    "nome": "Kit 3 Quadros Decorativos Leão Religioso Salmos 23 e 91 Sala Quarto",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-820md-mtxu41ez5k3mc4",
+    "mao": false
+   },
+   {
+    "id": "69783510",
+    "loja": "Shopee",
+    "nome": "Kit 2 Mesa De Cabeceira Criado Mudo Para Quarto Mesinha Com Gaveta E Com Pés de Canto de Cama Retrô",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-81z1k-mg50uyz6lcecb7",
+    "mao": false
+   }
+  ]
  }
 ]
