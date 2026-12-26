@@ -263,6 +263,8 @@ def anotar(cena, frase=None, notas=(), checks=(), frase2=None, braco=None, story
     base = fundo(im, m, ext, cb)
     tr, out = contorno(m, bm, alt)
     ocup = cv2.dilate(out, np.ones((21, 21), np.uint8)); livre = ocup.copy(); blocos = []
+    if bm is not None:
+        ocup[bm > 0] = 255  # nem texto em cima do braço
     if story:  # o Instagram cobre o alto e o pé do story
         ocup[:190] = 255; ocup[alt - 250:] = 255
     ys, xs = np.nonzero(m); cxp, cyp = xs.mean(), ys.mean()

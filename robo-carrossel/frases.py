@@ -1,6 +1,6 @@
 """Banco de frases da série "achado nos detalhes". A IA não inventa: só escolhe as que são verdade na foto e aponta o lugar.
 Cada tipo: regex do nome, frases de capa, comentários sobre detalhes visíveis, qualidades e fechamento."""
-GERAIS = ["cor neutra que combina com tudo", "olha esse acabamento", "tamanho que cabe em cantinho", "linhas bem delicadas", "detalhe que faz diferença"]
+GERAIS = ["cor gostosa de combinar", "olha esse acabamento", "tamanho que cabe em cantinho", "linhas bem delicadas", "detalhe que faz diferença"]
 CHECKS = ["delicado", "discreto", "charmoso", "compacto", "clássico", "moderno", "dobrável", "leve de olhar", "aconchegante"]
 TIPOS = [
     (r"mini mop|rodinho de pia", ["o mini mop mais lindinho!", "até o mop de pia pode ser bonito", "o mop que cabe na mão"],

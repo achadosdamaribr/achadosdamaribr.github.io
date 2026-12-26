@@ -198,7 +198,7 @@ CHAMADA = ("💌 Comenta CASA que eu te mostro no direct onde encontrar achados 
 
 def abertura_ok(ab, titulo):
     """Barra legenda com cara de IA, que repete a capa ou promete o que não entregamos."""
-    if not ab or len(ab) > 300 or CLICHE.search(ab):
+    if not ab or not 40 <= len(ab) <= 300 or ab.strip()[-1].isalpha() or CLICHE.search(ab):  # 25/12: saiu cortada ("O chão da")
         return False
     a, t = C.norm(ab), [w for w in re.findall(r"[a-z]{4,}", C.norm(titulo))]
     return not t or sum(w in a for w in t) / len(t) < 0.6
