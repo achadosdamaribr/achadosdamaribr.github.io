@@ -3,6 +3,8 @@ on:
   push:
     paths: ["teste-referencia/disparar.txt"]
   workflow_dispatch:
+    inputs:
+      script: {description: "arquivo .py a rodar", required: false}
 permissions:
   contents: write
 concurrency: carrossel
