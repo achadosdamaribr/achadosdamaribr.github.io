@@ -225,5 +225,71 @@
     "mao": false
    }
   ]
+ },
+ {
+  "data": "27/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-27/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/07-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-27/08-final.jpg"
+  ],
+  "legenda": "O cesto organizador de tecido guarda a bagunça espalhada pela sala e deixa tudo arrumado em segundos. Vem ver os outros detalhes da lista que escolhi para você. 🧺✨\n\n1. cortina com ilhós\n2. tapete texturizado bege\n3. cestos organizadores de tecido\n4. cachepô de palha com planta\n5. manta floral\n6. luminária de teto led\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosmercadolivre",
+  "tema": "6 coisas que deixam sua casa mais bonita sem gastar muito",
+  "tema_id": 2,
+  "destaque": "bonita",
+  "linha": "achados do Mercado Livre",
+  "estilo": "revista-rosa",
+  "produtos": [
+   {
+    "id": "76838000",
+    "loja": "Mercado Livre",
+    "nome": "Cortina Tecido Linho Cru Rustico Longa 4,00 X 2,50 Altura",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_607585-MLB71191378199_082023-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76838519",
+    "loja": "Mercado Livre",
+    "nome": "Tapete Sala 2,00x2,50 Caramelo 100% Algodão Antiderrapante 2.5 M 2 M Off White Com Caramelo",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_866580-MLB117240332609_092026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76838978",
+    "loja": "Mercado Livre",
+    "nome": "Kit de 4 Cestos Organizadores de Tecido Cinza com Alças Marrons para Roupas Guarda-Roupa Closet Armário Gavetas Prateleiras Brinquedos Toalhas e Acessórios Caixas Organizadoras Multiuso PALADA - Cinza",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_732010-MLA124039237739_122026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "76838120",
+    "loja": "Mercado Livre",
+    "nome": "Kit 3 Cestos Palha, Cachepôs Decorativos para Vasos de Plantas Naturais e Artificiais, Fibra Natural Arranjos Secos e Organização de Acessórios Vaso Planta Cachepot Cesto Boho",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_988792-MLA119258715506_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76845644",
+    "loja": "Mercado Livre",
+    "nome": "Kit 2 Cobertor Mantinha Microfibra Casal Manta Macia Diversa",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_912450-MLB111332355913_052026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "76839773",
+    "loja": "Mercado Livre",
+    "nome": "Luminária Teto Plafon Led Sobrepor Efeito Cristal Estrelado 127/220v Quadrado",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_938507-MLA108195912655_032026-F.jpg",
+    "mao": false
+   }
+  ]
  }
 ]

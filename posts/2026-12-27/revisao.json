@@ -1,0 +1,66 @@
+[
+ {
+  "id": "76838000",
+  "produto": "Cortina Tecido Linho Cru Rustico Longa 4,00 X 2,50 Altura",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838519",
+  "produto": "Tapete Sala 2,00x2,50 Caramelo 100% Algodão Antiderrapante 2.5 M 2 M Off White C",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The rug pattern in image 2 is completely different from the patterned rug in image 1."
+ },
+ {
+  "id": "76838519",
+  "produto": "Tapete Sala 2,00x2,50 Caramelo 100% Algodão Antiderrapante 2.5 M 2 M Off White C",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838978",
+  "produto": "Kit de 4 Cestos Organizadores de Tecido Cinza com Alças Marrons para Roupas Guar",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838120",
+  "produto": "Kit 3 Cestos Palha, Cachepôs Decorativos para Vasos de Plantas Naturais e Artifi",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_ausente | Only one of the three plant pots from the original set is present in the scene, and it contains a different plant than the original."
+ },
+ {
+  "id": "76838120",
+  "produto": "Kit 3 Cestos Palha, Cachepôs Decorativos para Vasos de Plantas Naturais e Artifi",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76845644",
+  "produto": "Kit 2 Cobertor Mantinha Microfibra Casal Manta Macia Diversa",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76839773",
+  "produto": "Luminária Teto Plafon Led Sobrepor Efeito Cristal Estrelado 127/220v Quadrado",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
