@@ -291,5 +291,71 @@
     "mao": false
    }
   ]
+ },
+ {
+  "data": "28/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-28/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/07-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-28/08-final.jpg"
+  ],
+  "legenda": "Chegar com as mãos cheias e não precisar encostar na tampa porque a lixeira inteligente abre sozinha muda a rotina. Vem ver os outros achados que deixam esse cômodo muito mais aconchegante. 🧖‍♀️✨\n\n1. espelho com led\n2. jogo de banheiro\n3. tapete de banho massageador\n4. kit de prateleiras\n5. jogo de toalhas\n6. lixeira inteligente\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosmercadolivre",
+  "tema": "deixando o banheiro com cara de spa",
+  "tema_id": 3,
+  "destaque": "spa",
+  "linha": "6 achados do Mercado Livre",
+  "estilo": "princesa",
+  "produtos": [
+   {
+    "id": "76842905",
+    "loja": "Mercado Livre",
+    "nome": "Espelho Banheiro Antiembaçante para Box e Barbear Chuveiro com Aquecimento e LED 3 Cores Prateleira 32x18cm Portátil e Removível",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_779921-MLA119623296378_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76842914",
+    "loja": "Mercado Livre",
+    "nome": "Kit Banheiro Completo Acessórios De Bambu Moderno Lixeira Com Tampa Escova Saboneteira Cor Cinza Irsina",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_847480-MLA106842959902_022026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "76842950",
+    "loja": "Mercado Livre",
+    "nome": "Tapete Banheiro Box Antiderrapante Pvc Para Idoso Infantil Criança E Gestante 70x36cm - Com Ventosas Segurança E Proteção Para No Banho E Chuveiro",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_695159-MLA110733640827_042026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76842920",
+    "loja": "Mercado Livre",
+    "nome": "Kit 2 Prateleira Acrílica 38cm Estilosa P/banheiro Multiusos Transparente",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_651717-MLB123382890293_122026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76838465",
+    "loja": "Mercado Livre",
+    "nome": "Jogo De Toalhas Banhão Karsten Lumina 4 Peças",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_807529-MLB84630428652_052025-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "67893503",
+    "loja": "Mercado Livre",
+    "nome": "Lixeira Automatica Com Sensor Inteligente 11 Litros + Pilhas Branco",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_713789-MLB109552888664_042026-F.jpg",
+    "mao": false
+   }
+  ]
  }
 ]

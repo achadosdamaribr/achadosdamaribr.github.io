@@ -1,0 +1,58 @@
+[
+ {
+  "id": "76842905",
+  "produto": "Espelho Banheiro Antiembaçante para Box e Barbear Chuveiro com Aquecimento e LED",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842914",
+  "produto": "Kit Banheiro Completo Acessórios De Bambu Moderno Lixeira Com Tampa Escova Sabon",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "produto_diferente | The main trash can object in Image 2 combines the trash can and other items into a single fused deformed shape instead of separate items as seen in Image 1."
+ },
+ {
+  "id": "76842914",
+  "produto": "Kit Banheiro Completo Acessórios De Bambu Moderno Lixeira Com Tampa Escova Sabon",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842950",
+  "produto": "Tapete Banheiro Box Antiderrapante Pvc Para Idoso Infantil Criança E Gestante 70",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842920",
+  "produto": "Kit 2 Prateleira Acrílica 38cm Estilosa P/banheiro Multiusos Transparente",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838465",
+  "produto": "Jogo De Toalhas Banhão Karsten Lumina 4 Peças",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "67893503",
+  "produto": "Lixeira Automatica Com Sensor Inteligente 11 Litros + Pilhas Branco",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
