@@ -1,0 +1,90 @@
+[
+ {
+  "id": "76846865",
+  "produto": "Kit 10 Potes 750ml Com Tampa Trava Plástico Transparente Para Mantimentos E Alim",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The product in image 2 shows empty containers stacked without food inside, whereas image 1 shows them filled with food."
+ },
+ {
+  "id": "76846865",
+  "produto": "Kit 10 Potes 750ml Com Tampa Trava Plástico Transparente Para Mantimentos E Alim",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76845635",
+  "produto": "Kit Com 10 Panos De Prato De Algodão Estampado Para Cozinha E Limpeza",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "65324048",
+  "produto": "Escorredor Louça 2 Andares Aço Inox Preto Porta Copos Dreno",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76846877",
+  "produto": "Porta Temperos Condimentos 9 Unidades Potes Vidro Base Giratória Preto Organizad",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76839011",
+  "produto": "Kit 3 Cesto Organizador Grande Suspenso Armário Cozinha Aço Branco",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "atravessa, objeto_flutuando, uso_errado | The hanging basket is placed incorrectly sitting on the shelf surface instead of hanging from it, and a wire vertical element goes through the basket structure."
+ },
+ {
+  "id": "76839011",
+  "produto": "Kit 3 Cesto Organizador Grande Suspenso Armário Cozinha Aço Branco",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "uso_errado | The hanging wire basket is placed upright sitting on the wooden shelf instead of being slid underneath a shelf by its hanging arms."
+ },
+ {
+  "id": "76839011",
+  "produto": "Kit 3 Cesto Organizador Grande Suspenso Armário Cozinha Aço Branco",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "uso_errado | The hanging wire basket is placed upright on the shelf like a regular basket instead of hanging from the shelf above."
+ },
+ {
+  "id": "76839011",
+  "produto": "Kit 3 Cesto Organizador Grande Suspenso Armário Cozinha Aço Branco",
+  "tentativa": 4,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "atravessa, uso_errado | The hanging basket is placed on top of the shelf instead of being hung from it by its hooks."
+ },
+ {
+  "id": "65324042",
+  "produto": "Caixa Organizadora Transparente Geladeira Legumes E Temperos",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "65324315",
+  "produto": "Papel Filme Pvc Plástico 28cm X 300m Bobina Profissional",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
