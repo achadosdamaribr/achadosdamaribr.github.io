@@ -231,7 +231,10 @@ def legenda(titulo, nomes, lojas):
 
 
 def main():
-    hoje = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).date()
+    agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3)))
+    hoje = agora.date()
+    if agora.hour >= 18:  # rodando à noite: prepara o post de amanhã (o GitHub atrasa várias horas)
+        hoje += dt.timedelta(days=1)
     data = dt.date.fromisoformat(os.environ["DATA"]) if os.environ.get("DATA") else hoje
     fila_p = POSTS / "fila.json"
     fila = json.loads(fila_p.read_text()) if fila_p.exists() else []

@@ -1,7 +1,8 @@
 name: Produção diária (carrossel estilo novo)
 on:
   schedule:
-    - cron: "40 3 * * *"   # 00h40 em Brasília (a cota grátis do Cloudflare zera às 21h)
+    - cron: "0 0 * * *"    # 21h em Brasília: prepara o post de amanhã (o GitHub costuma atrasar horas)
+    - cron: "40 3 * * *"   # reserva: 00h40 em Brasília; se o post do dia já existir, não faz nada
   workflow_dispatch:
     inputs:
       data: {description: "Data AAAA-MM-DD (vazio = hoje)", required: false}
