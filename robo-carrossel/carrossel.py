@@ -63,7 +63,33 @@ def pixabay(busca, usados):
     return cobrir(baixar_img(h["largeImageURL"]))
 
 
+# ---- controle da cota grátis do Cloudflare (10 mil neurons nas últimas 24 h) ----
+# Cada imagem gasta ~260 neurons (FLUX.2 klein 4B, 1088x1360). O post do dia tem prioridade:
+# testes e refações só rodam se sobrar a reserva do próximo post.
+GASTO = RAIZ.parent / "posts" / "gasto-cloudflare.json"
+COTA, POR_IMAGEM = 10000, 260
+RESERVA = {"producao": 0, "refazer": 4500}.get(os.environ.get("MODO", "teste"), 7000)
+
+
+def _gasto():
+    import time
+    try:
+        g = json.loads(GASTO.read_text())
+    except Exception:
+        g = []
+    return [x for x in g if x["t"] > time.time() - 86400]
+
+
+def _anotar_gasto():
+    import time
+    g = _gasto(); g.append({"t": int(time.time()), "n": POR_IMAGEM, "modo": os.environ.get("MODO", "teste")})
+    GASTO.parent.mkdir(exist_ok=True); GASTO.write_text(json.dumps(g))
+
+
 def cloudflare(prompt, ref=None, semente=None):
+    usado = sum(x["n"] for x in _gasto())
+    if usado + POR_IMAGEM + RESERVA > COTA:
+        print(f"COTA RESERVADA PARA O POST DO DIA ({usado} de {COTA} usados nas últimas 24 h): parando", file=sys.stderr); sys.exit(0)
     files = {"prompt": (None, prompt), "width": (None, "1088"), "height": (None, "1360")}
     if semente is not None:
         files["seed"] = (None, str(semente))
@@ -75,6 +101,7 @@ def cloudflare(prompt, ref=None, semente=None):
                           headers={"Authorization": "Bearer " + os.environ["CF_API_TOKEN"]}, files=files, timeout=240)
         if r.status_code < 400:
             j = r.json(); im = (j.get("result") or {}).get("image") or j.get("image")
+            _anotar_gasto()
             return cobrir(Image.open(io.BytesIO(base64.b64decode(im))).convert("RGB"))
         print("cloudflare falhou", m, r.status_code, r.text[:200], file=sys.stderr)
         if r.status_code == 429 and "daily free allocation" in r.text:

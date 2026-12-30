@@ -39,5 +39,5 @@ jobs:
         if: always()
         run: |
           git config user.name robo-carrossel; git config user.email robo-carrossel@users.noreply.github.com
-          git add -A teste-referencia; git commit -m "Teste com foto real" || echo nada
+          git add -A teste-referencia posts/gasto-cloudflare.json 2>/dev/null || git add -A teste-referencia; git commit -m "Teste com foto real" || echo nada
           git pull --rebase -q && git push

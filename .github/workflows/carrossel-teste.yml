@@ -36,5 +36,5 @@ jobs:
       - name: Guardar
         run: |
           git config user.name robo-carrossel; git config user.email robo-carrossel@users.noreply.github.com
-          git add -A carrossel-teste; git commit -m "Carrossel teste" || echo nada
+          git add -A carrossel-teste posts/gasto-cloudflare.json 2>/dev/null || git add -A carrossel-teste; git commit -m "Carrossel teste" || echo nada
           git pull --rebase -q && git push
