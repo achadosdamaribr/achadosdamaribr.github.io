@@ -423,5 +423,71 @@
     "mao": false
    }
   ]
+ },
+ {
+  "data": "30/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-30/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/06-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/07-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-30/08-final.jpg"
+  ],
+  "legenda": "O cesto de roupa de bambu esconde as roupas sujas do chão até o dia de lavar. Tem muita coisa boa passando aqui para facilitar a sua rotina! 🧺✨\n\n1. porta-utensílios de metal\n2. plafon led anéis\n3. cabides de madeira\n4. travesseiro ortopédico ergonômico\n5. sapateira de madeira\n6. cesto de roupa bambu\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #casaaconchegante #decoracao #achadosmercadolivre",
+  "tema": "pra quem quer um quarto sem bagunça",
+  "tema_id": 5,
+  "destaque": "bagunça",
+  "linha": "6 achados do Mercado Livre",
+  "estilo": "revista-pessego",
+  "produtos": [
+   {
+    "id": "76837355",
+    "loja": "Mercado Livre",
+    "nome": "Kit 2 Porta Talheres De Inox Preto Premium Organizador Pia",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_905609-MLB110694489982_052026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76839803",
+    "loja": "Mercado Livre",
+    "nome": "Luminária De Teto Ajustável De Três Cores Com Anel Duplo 110v - 220v Dourado",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_974475-MLB122271524449_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76838927",
+    "loja": "Mercado Livre",
+    "nome": "Kit 60 Cabides Madeira Natural Promoção Atacado Frete Grátis Bege",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_773217-MLB115761753531_082026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "66521997",
+    "loja": "Mercado Livre",
+    "nome": "Travesseiro Ortopédico Cervical Borboleta Viscoelástico Preto",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_762821-MLB120064069426_112026-F.jpg",
+    "mao": true
+   },
+   {
+    "id": "76838972",
+    "loja": "Mercado Livre",
+    "nome": "Sapateira Organizadora Vertical 4 Andares Aço 70cm Sem Furos",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_795719-MLB121807146485_112026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76842878",
+    "loja": "Mercado Livre",
+    "nome": "Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_838061-MLA106576671027_022026-F.jpg",
+    "mao": true
+   }
+  ]
  }
 ]

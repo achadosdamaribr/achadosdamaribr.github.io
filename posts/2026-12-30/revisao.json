@@ -1,0 +1,106 @@
+[
+ {
+  "id": "65324051",
+  "produto": "Organizador De Maquiagem Perfume Creme Acrílico",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "atravessa | The large brown tube in the center is clipping through the top shelf of the organizer."
+ },
+ {
+  "id": "65324051",
+  "produto": "Organizador De Maquiagem Perfume Creme Acrílico",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, produto_ausente | The main product (2-tier acrylic organizer) is completely missing from image 2; only one of the cosmetic tubes from inside it is shown."
+ },
+ {
+  "id": "65324051",
+  "produto": "Organizador De Maquiagem Perfume Creme Acrílico",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, produto_ausente | The main product (the 2-tier organizer) is completely missing, and only a bottle from inside it is shown."
+ },
+ {
+  "id": "76837355",
+  "produto": "Kit 2 Porta Talheres De Inox Preto Premium Organizador Pia",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76845956",
+  "produto": "Plafon Led Luminaria Embutir Painel Teto 18w Avant",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "uso_errado | The product is a recessed ceiling/wall LED panel, but it is being used standing upright on a bedside table as a lamp."
+ },
+ {
+  "id": "76845956",
+  "produto": "Plafon Led Luminaria Embutir Painel Teto 18w Avant",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente | The product in image 1 is a recessed square LED panel, but in image 2 a surface-mounted or different light fixture is shown on the ceiling."
+ },
+ {
+  "id": "76845956",
+  "produto": "Plafon Led Luminaria Embutir Painel Teto 18w Avant",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_ausente | The LED panel from image 1 is completely missing in image 2."
+ },
+ {
+  "id": "76839803",
+  "produto": "Luminária De Teto Ajustável De Três Cores Com Anel Duplo 110v - 220v Dourado",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, uso_errado, deformado | The product in image 2 is a significantly simplified, deformed version of the original ceiling light, and a detached part is incorrectly placed on the bed."
+ },
+ {
+  "id": "76839803",
+  "produto": "Luminária De Teto Ajustável De Três Cores Com Anel Duplo 110v - 220v Dourado",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838927",
+  "produto": "Kit 60 Cabides Madeira Natural Promoção Atacado Frete Grátis Bege",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "66521997",
+  "produto": "Travesseiro Ortopédico Cervical Borboleta Viscoelástico Preto",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76838972",
+  "produto": "Sapateira Organizadora Vertical 4 Andares Aço 70cm Sem Furos",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76842878",
+  "produto": "Cesto Roupa Bambu Retangular Dobrável Eps-3903 Com Tampa Alças 60l Bege",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
