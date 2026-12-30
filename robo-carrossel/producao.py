@@ -192,6 +192,7 @@ def foto_produto(l):
 
 CLICHE = re.compile(r"comiss|afiliad|\blinks?\b|coment|n[aã]o [eé] s[oó]|mais do que|transform|perfeit|diga adeus|segredo|incr[ií]ve|imperd|eleve|toque especial|"
                     r"sabe aquel|j[aá] pensou|o melhor de tudo|separei|comprei|testei|aqui em casa|—", re.I)
+PUBLI = "#publi • "  # Mariana, 30/12: só nas redes sociais, no começo para aparecer sem tocar em "mais"
 CHAMADA = ("💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n"
            "🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.")
 
@@ -207,7 +208,7 @@ def abertura_ok(ab, titulo):
 def legenda(titulo, nomes, lojas):
     loja = "Shopee" if lojas == {"Shopee"} else ("Mercado Livre" if lojas == {"Mercado Livre"} else ("Magalu" if any("agalu" in x or "agazine" in x for x in lojas) else "internet"))
     lista = "\n".join(f"{i}. {n}" for i, n in enumerate(nomes, 1))
-    tags = "#achadolar #achadinhos #casaaconchegante #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
+    tags = "#achadolar #achadinhos #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
     if os.environ.get("GEMINI_KEY"):
         pedido = (f"Escreva a abertura de uma legenda de Instagram em português do Brasil. A capa do carrossel já diz: \"{titulo}\". "
                   f"Os achados são: {', '.join(nomes)}. No máximo 2 frases curtas, tom de amiga, 1 ou 2 emojis.\n"
@@ -223,11 +224,11 @@ def legenda(titulo, nomes, lojas):
                                   json={"contents": [{"parts": [{"text": pedido}]}], "generationConfig": {"temperature": 0.8}})
                 ab = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                 if abertura_ok(ab, titulo):
-                    return f"{ab}\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
+                    return f"{PUBLI}{ab}\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
                 print("legenda recusada:", ab, file=sys.stderr)
             except Exception as e:
                 print("legenda sem Gemini:", e, file=sys.stderr)
-    return f"Qual desses combina mais com a sua casa? 🏡\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
+    return f"{PUBLI}Qual desses combina mais com a sua casa? 🏡\n\n{lista}\n\n{CHAMADA}\n\n{tags}"
 
 
 def main():
@@ -257,6 +258,10 @@ def main():
     random.seed(data.toordinal())
     linhas = list(csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))))
     linhas = [l for l in linhas if len(l) > 2 and l[2].strip().isdigit()]  # sem cabeçalho (a planilha pode vir sem ele)
+    import vitrine  # só entra produto que tem link da loja, para a página de achados não ficar sem botão
+    com_link = vitrine.ler_links()[1]
+    if len(com_link) > 200:
+        linhas = [l for l in linhas if l[2] in com_link]
     def tem(lj, i):  # quantos tipos de item do tema i têm produto dessa loja
         return sum(any(len(l) >= 6 and eh_loja(l, lj) and re.search(rx, C.norm(l[3])) and not re.search(EXCL[cm], C.norm(l[3]))
                        and l[2] not in ids_usados and l[5].startswith("http") for l in linhas) for rx, _, cm in TEMAS[i]["itens"])

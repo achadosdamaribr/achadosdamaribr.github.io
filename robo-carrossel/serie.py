@@ -106,13 +106,15 @@ def montar(l, item):
 def legenda(nome, t, loja):
     """Curta e sem promessa: só o que está escrito na arte."""
     n = [x for x, _ in t["notas"]]
-    tags = "#achadolar #achadinhos #casaaconchegante #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
-    return f"{t['frase'][0].upper() + t['frase'][1:].rstrip('!')} 🤎\n\nOlha de pertinho: {nome}\n" + "\n".join("✨ " + x for x in n) + f"\n\nQual detalhe você mais gostou?\n\n{P.CHAMADA}\n\n{tags}"
+    tags = "#achadolar #achadinhos #decoracao " + {"Shopee": "#achadosdashopee", "Mercado Livre": "#achadosmercadolivre", "Magalu": "#achadosmagalu"}.get(loja, "#achadosdacasa")
+    return f"{P.PUBLI}{t['frase'][0].upper() + t['frase'][1:].rstrip('!')} 🤎\n\nOlha de pertinho: {nome}\n" + "\n".join("✨ " + x for x in n) + f"\n\nQual detalhe você mais gostou?\n\n{P.CHAMADA}\n\n{tags}"
 
 
 def do_dia(data, fila, fila_p):
     """Gera o post da série e acrescenta em fila.json. False = não deu, sai a lista normal."""
     L = [l for l in csv.reader(io.StringIO(requests.get(os.environ["CATALOGO_CSV"], timeout=60).content.decode("utf-8"))) if len(l) > 5 and l[2].strip().isdigit()]
+    import vitrine; ln = vitrine.ler_links()[1]
+    L = [l for l in L if l[2] in ln] if len(ln) > 200 else L
     up = P.POSTS / "usados.json"; usados = set(json.loads(up.read_text())) if up.exists() else set()
     random.seed(data.toordinal()); antes = [f.get("tipo") for f in fila if f.get("serie") == "detalhes"][-5:]
     loja1 = P.CICLO_LOJAS[data.toordinal() % len(P.CICLO_LOJAS)]; itens = [i for i in ITENS if i[0] not in antes]; random.shuffle(itens); tent = 0

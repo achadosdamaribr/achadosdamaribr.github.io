@@ -91,7 +91,7 @@
 <script>
 (function(){
   var ns='achadosdamaribr-grupo';
-  var o=/fbclid|utm_source=(fb|ig|facebook|instagram)/i.test(location.search)?'anuncio':'outros';
+  var o=/[?&]o=pin/.test(location.search)?'pin':/fbclid|utm_source=(fb|ig|facebook|instagram)/i.test(location.search)?'anuncio':'outros';
   function h(k){
     var u='https://abacus.jasoncameron.dev/hit/'+ns+'/'+k+'?t='+Date.now();
     try{ fetch(u,{keepalive:true,mode:'no-cors',cache:'no-store'}); }catch(e){ (new Image()).src=u; }

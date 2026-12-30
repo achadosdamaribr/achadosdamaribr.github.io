@@ -39,8 +39,12 @@ jobs:
           DATA: ${{ github.event.inputs.data }}
           AGUARDAR: ${{ github.event.inputs.aguardar }}
         run: python producao.py
+      - name: Página de achados e feeds do Pinterest
+        if: always()
+        run: python robo-carrossel/vitrine.py
       - name: Guardar
+        if: always()
         run: |
           git config user.name robo-carrossel; git config user.email robo-carrossel@users.noreply.github.com
-          git add -A posts; git commit -m "Post do dia" || echo nada
+          git add -A posts achados pins; git commit -m "Post do dia" || echo nada
           git pull --rebase -q && git push
