@@ -518,5 +518,55 @@
    "hora": "13:30",
    "imagem": "https://achadosdamaribr.github.io/posts/2027-01-02/story.jpg"
   }
+ },
+ {
+  "data": "31/12/2026",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Shopee",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2026-12-31/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-31/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-31/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-31/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-31/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2026-12-31/06-final.jpg"
+  ],
+  "legenda": "#publi • Chega de sofrer tentando alcançar o pó daquele cantinho alto com o rodo mop triangular. Tem mais três itens aí para facilitar sua rotina.\n\n1. rodo mop triangular\n2. cabideiro com sapateira\n3. lixeira com sensor\n4. organizador de gaveta\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #decoracao #achadosdashopee",
+  "tema": "4 achados que poupam trabalho em casa",
+  "tema_id": 6,
+  "destaque": "poupam",
+  "linha": "achados da Shopee",
+  "estilo": "pilula",
+  "produtos": [
+   {
+    "id": "67881176",
+    "loja": "Shopee",
+    "nome": "Esfregao Rodo Limpeza Triangulo Mop Giratorio 360° Rodo",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-7r98o-luo8xv38p46d17",
+    "mao": true
+   },
+   {
+    "id": "69783675",
+    "loja": "Shopee",
+    "nome": "Arara 4/5 Andares Multiuso c/ Sapateira, Cabideiro e Suporte p/ Roupas, Tênis e Closet Quarto",
+    "foto": "https://cf.shopee.com.br/file/sg-11134201-7req6-m8dk5gglfv7k20",
+    "mao": false
+   },
+   {
+    "id": "67881476",
+    "loja": "Shopee",
+    "nome": "Lixeira com Sensor Automático Abre Fácil em Toque Cesto Lixo Casa 16 Litros",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-820l5-mvlulrjxzb432a",
+    "mao": true
+   },
+   {
+    "id": "65311673",
+    "loja": "Shopee",
+    "nome": "Organizador De Gaveta 32x32x10cm 24 Divisórias Dobrável Para Peças Intimas Sutiã Meias",
+    "foto": "https://cf.shopee.com.br/file/br-11134207-820me-mny4570pewaq9d",
+    "mao": false
+   }
+  ]
  }
 ]

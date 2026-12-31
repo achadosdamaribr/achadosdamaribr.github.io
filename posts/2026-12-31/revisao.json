@@ -1,0 +1,50 @@
+[
+ {
+  "id": "67881176",
+  "produto": "Esfregao Rodo Limpeza Triangulo Mop Giratorio 360° Rodo",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "uso_errado | The mop is being used on a countertop instead of the floor."
+ },
+ {
+  "id": "67881176",
+  "produto": "Esfregao Rodo Limpeza Triangulo Mop Giratorio 360° Rodo",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "69783675",
+  "produto": "Arara 4/5 Andares Multiuso c/ Sapateira, Cabideiro e Suporte p/ Roupas, Tênis e ",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "67881476",
+  "produto": "Lixeira com Sensor Automático Abre Fácil em Toque Cesto Lixo Casa 16 Litros",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": false,
+  "motivo": "uso_errado | Trash can placed on a coffee table in the living room"
+ },
+ {
+  "id": "67881476",
+  "produto": "Lixeira com Sensor Automático Abre Fácil em Toque Cesto Lixo Casa 16 Litros",
+  "tentativa": 2,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "65311673",
+  "produto": "Organizador De Gaveta 32x32x10cm 24 Divisórias Dobrável Para Peças Intimas Sutiã",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
