@@ -568,5 +568,55 @@
     "mao": false
    }
   ]
+ },
+ {
+  "data": "01/01/2027",
+  "hora": "12:00",
+  "redes": "FB+IG",
+  "loja": "Mercado Livre",
+  "imagens": [
+   "https://achadosdamaribr.github.io/posts/2027-01-01/01-capa.jpg",
+   "https://achadosdamaribr.github.io/posts/2027-01-01/02-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2027-01-01/03-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2027-01-01/04-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2027-01-01/05-produto.jpg",
+   "https://achadosdamaribr.github.io/posts/2027-01-01/06-final.jpg"
+  ],
+  "legenda": "#publi • Para nunca mais molhar o chão na hora da faxina, o esfregão mop giratório faz o trabalho sujo num instante. Deslize para o lado e veja como deixar cada cantinho em ordem. 🧹✨\n\n1. livro decorativo\n2. capa de roupa portátil\n3. mesa de cabeceira\n4. esfregão mop giratório\n\n💌 Comenta CASA que eu te mostro no direct onde encontrar achados assim\n🏡 Ou entra no grupo grátis do WhatsApp (link na bio). Compra, entrega e troca são com a loja.\n\n#achadolar #achadinhos #decoracao #achadosmercadolivre",
+  "tema": "lavanderia pequena também pode ser organizada",
+  "tema_id": 7,
+  "destaque": "organizada",
+  "linha": "4 achados do Mercado Livre",
+  "estilo": "mao-rosa",
+  "produtos": [
+   {
+    "id": "65324072",
+    "loja": "Mercado Livre",
+    "nome": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinza",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_2X_696573-MLA95967707939_102025-O.webp",
+    "mao": false
+   },
+   {
+    "id": "76844471",
+    "loja": "Mercado Livre",
+    "nome": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_690653-MLB118448484085_092026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76839599",
+    "loja": "Mercado Livre",
+    "nome": "Mesa De Cabeceira Retro Com Prateleira Pop Design Moderno Preto E Ripado",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_766951-MLA115350007884_082026-F.jpg",
+    "mao": false
+   },
+   {
+    "id": "76843352",
+    "loja": "Mercado Livre",
+    "nome": "Mop 360 Esfregão Balde Inox Giratório Limpeza 16l Escovão Microfibra Azul",
+    "foto": "https://http2.mlstatic.com/D_NQ_NP_924663-MLA116183370727_082026-F.jpg",
+    "mao": true
+   }
+  ]
  }
 ]

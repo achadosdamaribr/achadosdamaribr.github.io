@@ -5,20 +5,12 @@
   "tentativa": 1,
   "mao": false,
   "aprovada": false,
-  "motivo": "produto_diferente, texto_estranho | The product in image 2 is a single book (or box) with distorted text like 'PAG BEN New York' instead of the set of 3 books shown in image 1."
+  "motivo": "produto_diferente, texto_estranho | The books have deformed shapes, fused together strangely, and distorted text like 'NW YORK' and 'NIA RIS'."
  },
  {
   "id": "65324072",
   "produto": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinz",
   "tentativa": 2,
-  "mao": false,
-  "aprovada": false,
-  "motivo": "produto_diferente, texto_estranho | Image 1 shows a set of three decorative books (New York, Paris, Big Ben), but Image 2 shows only one book with distorted text on the spine ('RERIS')."
- },
- {
-  "id": "65324072",
-  "produto": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinz",
-  "tentativa": 3,
   "mao": false,
   "aprovada": true,
   "motivo": ""
@@ -35,6 +27,14 @@
   "id": "76839599",
   "produto": "Mesa De Cabeceira Retro Com Prateleira Pop Design Moderno Preto E Ripado",
   "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, uso_errado | The bedside table from image 1 is mounted on the wall in image 2 like a shelf, and its legs are missing."
+ },
+ {
+  "id": "76839599",
+  "produto": "Mesa De Cabeceira Retro Com Prateleira Pop Design Moderno Preto E Ripado",
+  "tentativa": 2,
   "mao": false,
   "aprovada": true,
   "motivo": ""
