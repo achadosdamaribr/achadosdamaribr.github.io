@@ -1,0 +1,50 @@
+[
+ {
+  "id": "65324072",
+  "produto": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinz",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, texto_estranho | The product in image 2 is a single book (or box) with distorted text like 'PAG BEN New York' instead of the set of 3 books shown in image 1."
+ },
+ {
+  "id": "65324072",
+  "produto": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinz",
+  "tentativa": 2,
+  "mao": false,
+  "aprovada": false,
+  "motivo": "produto_diferente, texto_estranho | Image 1 shows a set of three decorative books (New York, Paris, Big Ben), but Image 2 shows only one book with distorted text on the spine ('RERIS')."
+ },
+ {
+  "id": "65324072",
+  "produto": "Kit 3 Livros Fake Decorativos Organizadores para Casa e Escritório New York Cinz",
+  "tentativa": 3,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76844471",
+  "produto": "Secador De Roupas Portátil Elétrico Varal Dobrável Branco 220v",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76839599",
+  "produto": "Mesa De Cabeceira Retro Com Prateleira Pop Design Moderno Preto E Ripado",
+  "tentativa": 1,
+  "mao": false,
+  "aprovada": true,
+  "motivo": ""
+ },
+ {
+  "id": "76843352",
+  "produto": "Mop 360 Esfregão Balde Inox Giratório Limpeza 16l Escovão Microfibra Azul",
+  "tentativa": 1,
+  "mao": true,
+  "aprovada": true,
+  "motivo": ""
+ }
+]
